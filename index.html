@@ -313,13 +313,13 @@ if (SP && SP.total) {
   <div class="kicker a" style="color:var(--fg);opacity:.75">весенний семестр</div>
   <div class="big a pop" style="--d:150ms;font-size:${(SP.present + '/' + SP.total).length > 5 ? 62 : 86}px;color:var(--fg)">${SP.present}<span style="opacity:.4">/${SP.total}</span></div>
   <h2 class="a" style="--d:600ms">${zero ? 'Ни одной пары.<br>Вообще.' : sp < 25 ? 'Весна прошла мимо' : sp < 60 ? 'Весна в режиме экономии' : 'Весна засчитана'}</h2>
-  <p class="a" style="--d:1100ms;margin-top:14px">${W.gap_days > 60 ? `С ${dm(W.gap_from)} по ${dm(W.gap_to)} ты не ${G('дошёл', 'дошла')} до универа ни разу: <span class="hl">${W.gap_days} ${plural(W.gap_days, 'день', 'дня', 'дней')}</span>.` : `Это ${sp}% весенних пар.`}${W.absent_run > 20 ? ` Рекорд: ${W.absent_run} ${plural(W.absent_run, 'пропуск', 'пропуска', 'пропусков')} подряд.` : ''}</p>
+  <p class="a" style="--d:1100ms;margin-top:14px">${W.gap_study >= 10 ? `С ${dm(W.gap_from)} по ${dm(W.gap_to)} ты не ${G('дошёл', 'дошла')} до универа ни разу: <span class="hl">${W.gap_study} ${plural(W.gap_study, 'учебный день', 'учебных дня', 'учебных дней')}</span> подряд.` : `Это ${sp}% весенних пар.`}${W.absent_run > 20 ? ` Рекорд: ${W.absent_run} ${plural(W.absent_run, 'пропуск', 'пропуска', 'пропусков')} подряд.` : ''}</p>
   ${zero ? `<p class="small a" style="--d:1600ms;margin-top:10px;color:var(--fg);opacity:.7">Весной ты ${G('провёл', 'провела')} в универе ровно столько же времени, сколько на Луне.</p>` : ''}
   ${subj.length ? `<div class="trash">${subj.slice(0, 9).map((t, i) => `<span style="left:${(i * 23) % 70}%;--d:${1800 + i * 420}ms;--r:${(i % 2 ? 1 : -1) * (15 + i * 6)}deg">${esc(t)}</span>`).join('')}</div>` : ''}`});
 }
 
 if (W.first) {
-  const comeback = W.gap_days > 60 && W.gap_from === '01.01' && W.sems && W.sems.length > 1 && +W.sems[0].from.split('.')[1] < W.year;
+  const comeback = W.gap_study >= 15 && W.gap_from_start && W.sems && W.sems.length > 1 && +W.sems[0].from.split('.')[1] < W.year;
   const firstEver = W.sems && W.sems.length === 1;
   add({theme: 'mint', dur: 8500, clip: pick('t4', 't1'), cls: 'center', html: `
   <div class="kicker a">${comeback ? 'камбэк года' : firstEver ? 'первая пара в универе' : 'первая пара года'}</div>
@@ -512,7 +512,7 @@ if (W.sems && W.sems.length > 1) {
 
 { // тип личности
   const tr = [[`${Y.present} ${plural(Y.present, 'пара', 'пары', 'пар')} из ${Y.total} за год${SP && SP.total && !SP.present ? ', весной ни одной' : ''}`]];
-  if (W.gap_days > 30) tr.push([`${W.gap_days} ${plural(W.gap_days, 'день', 'дня', 'дней')} без универа подряд`]);
+  if (W.gap_study >= 10) tr.push([`${W.gap_study} ${plural(W.gap_study, 'учебный день', 'учебных дня', 'учебных дней')} подряд без универа`]);
   if (closed.length) tr.push([late.length ? `${late.length} из ${closed.length} оценок получены вне сессии` : `Все ${closed.length} ${plural(closed.length, 'оценка получена', 'оценки получены', 'оценок получены')} в сессию`]);
   const sl = W.slots.filter(s => s[1] + s[2] > 5);
   if (sl.length > 2) { const e = sl.filter(s => s[0] >= '17:00'), m = sl.filter(s => s[0] < '12:00'); const r = a => a.reduce((x, s) => x + s[1], 0) / Math.max(1, a.reduce((x, s) => x + s[1] + s[2], 0));

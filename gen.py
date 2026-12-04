@@ -172,13 +172,16 @@ for l in yr:
     else:
         run += 1
         if run > best: best, best_end = run, l[0]
-gap = (0, None, None); prev = None
-for l in pres:
-    if prev and l[0] - prev[0] > gap[0]: gap = (l[0] - prev[0], prev[0], l[0])
-    prev = l
-if first and first[0] - Y0 > gap[0]: gap = (first[0] - Y0, Y0, first[0])
 alldays = sorted({loc(l[0]).date() for l in yr})
 pdays = sorted({loc(l[0]).date() for l in pres})
+# самый длинный перерыв считаем в учебных днях (дни, когда в расписании были пары),
+# чтобы каникулы и праздники не засчитывались как прогул
+att = set(pdays); gap_run = []; cur = []
+for d in alldays:
+    if d in att: cur = []
+    else:
+        cur.append(d)
+        if len(cur) > len(gap_run): gap_run = list(cur)
 full_days = [d for d in alldays if all(l[2] == 'p' for l in yr if loc(l[0]).date() == d)]
 
 by_disc = collections.defaultdict(lambda: [0, 0])
@@ -259,7 +262,8 @@ W = {
     'types': {'lk': [types[('ЛК', True)], types[('ЛК', True)] + types[('ЛК', False)]],
               'pr': [types[('ПР', True)], types[('ПР', True)] + types[('ПР', False)]]},
     'first': first and {'name': first[4], 'at': loc(first[0]).strftime('%d.%m %H:%M'), 'type': first[3]},
-    'absent_run': best, 'gap_days': round(gap[0] / 86400), 'gap_from': fmtd(gap[1]) if gap[1] != Y0 else '01.01', 'gap_to': fmtd(gap[2]),
+    'absent_run': best, 'gap_study': len(gap_run), 'gap_from': gap_run[0].strftime('%d.%m') if gap_run else None,
+    'gap_to': gap_run[-1].strftime('%d.%m') if gap_run else None, 'gap_from_start': bool(gap_run) and gap_run[0] == alldays[0],
     'present_days': len(pdays), 'study_days': len(alldays), 'full_days': len(full_days),
     'subjects': subjects, 'subjects_all': subjects_all, 'sems': sems, 'spring': spring, 'autumn': autumn,
     'results': sorted(res_y, key=lambda r: r['date']), 'debts': debts, 'retakes': retakes,
