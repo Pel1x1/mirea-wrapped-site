@@ -1,0 +1,18 @@
+services:
+  proxy:
+    build: .
+    container_name: mirea-egress-proxy
+    restart: unless-stopped
+    network_mode: host
+    read_only: true
+    environment:
+      PORT: '18081'
+      ALLOWED_HOSTS: pulse.mirea.ru,sso.mirea.ru
+      ALLOWED_CLIENTS: 45.89.196.249,127.0.0.1
+    mem_limit: 64m
+    cpus: 0.25
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options: { max-size: 2m, max-file: '2' }

@@ -11,6 +11,8 @@ services:
     environment:
       PORT: '8080'
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+      HTTPS_PROXY: http://109.120.139.17:18081
+      https_proxy: http://109.120.139.17:18081
     ports:
       - '127.0.0.1:18080:8080'
     networks: [wrapped]
