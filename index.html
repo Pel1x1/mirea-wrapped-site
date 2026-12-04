@@ -204,6 +204,19 @@ p,.p{font:600 clamp(16px,19.0px,20px)/1.35 var(--body)}
 .center{text-align:center;align-items:center}
 .paused .slide *,.paused .slide *::before,.paused .slide *::after{animation-play-state:paused!important}
 .abs{position:absolute}
+.ring{position:relative;width:min(300px,72%);aspect-ratio:1;margin:18px auto 8px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14}
+.ring .bg{stroke:color-mix(in srgb,var(--fg) 14%,transparent)}
+.ring .fg{stroke:var(--ac);stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 2s var(--ease) .5s;filter:drop-shadow(0 0 12px var(--ac))}
+.on .ring .fg{stroke-dashoffset:var(--off)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 clamp(60px,78px,96px)/1 var(--disp);font-style:italic;letter-spacing:-.05em;color:var(--ac)}
+.sva{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.sva>div{border-radius:18px;padding:16px 16px 14px;background:color-mix(in srgb,var(--fg) 7%,transparent);border:1px solid color-mix(in srgb,var(--fg) 14%,transparent)}
+.sva small{display:block;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--mut)}
+.sva .big{font-size:clamp(44px,54px,64px);margin:8px 0 6px}
+.sva .bar{height:8px}
+
 .studio{--sph:min(500px,calc(var(--h) - 330px));--spw:calc(var(--sph) * 1080 / 1528);justify-content:flex-start;align-items:center;padding-top:calc(64px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 .scar{display:flex;gap:14px;width:calc(100% + 52px);margin:0 -26px;padding:4px 0 10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;position:relative;z-index:35;touch-action:pan-x}
 .scar::-webkit-scrollbar{display:none}
@@ -315,6 +328,21 @@ add({theme: 'ink', dur: 8000, clip: pick('t2', 't0'), html: `
   <p class="a" style="--d:1500ms;margin-top:22px">Ты ${G('пришёл', 'пришла')} на <span class="hl">${Y.present}</span>. Это ${yp}%.</p>
   <p class="a mut" style="--d:2000ms;margin-top:10px">${yp < 50 ? `${fmt(skipH)} ${plural(skipH, 'час', 'часа', 'часов')} пар прошли без тебя и ${String(W.hours_present).replace('.', ',')} с тобой. Примерно как сериал против трейлера.` : `${String(W.hours_present).replace('.', ',')} часов ты ${G('провёл', 'провела')} на парах. Это ${Math.round(W.hours_present / 24)} ${plural(Math.round(W.hours_present / 24), 'сутки', 'суток', 'суток')} без перерыва на сон.`}</p>`});
 
+{ // твой процент: кольцо заполняется до доли посещённых пар
+  const R0 = 130, len = 2 * Math.PI * R0, off = len * (1 - Math.min(yp, 100) / 100);
+  const line = yp < 10 ? `Если бы это был заряд телефона, он бы уже выключился. Ты ${G('был', 'была')} примерно на каждой ${Math.round(100 / Math.max(yp, 1))}-й паре.`
+    : yp < 25 ? `Примерно каждая ${Math.round(100 / yp)}-я пара. Режим энергосбережения включён.`
+    : yp < 50 ? 'Меньше половины, но и не ноль. Стакан скорее пуст, но не до конца.'
+    : yp < 75 ? 'Больше половины пар. Преподаватели тебя точно видели.'
+    : yp < 90 ? 'Почти полный заряд. Пропуски можно пересчитать по пальцам пары рук.'
+    : 'Ты ходишь чаще, чем некоторые преподаватели.';
+  add({theme: yp < 25 ? 'red' : yp < 60 ? 'orange' : 'mint', dur: 8000, cls: 'center', html: `
+  <div class="kicker a" style="color:var(--fg);opacity:.75">твой процент</div>
+  <div class="ring a zoom" style="--d:200ms;--len:${len.toFixed(1)};--off:${off.toFixed(1)}"><svg viewBox="0 0 300 300"><circle class="bg" cx="150" cy="150" r="${R0}"/><circle class="fg" cx="150" cy="150" r="${R0}"/></svg><b style="font-size:${yp >= 100 ? 44 : yp >= 10 ? 54 : 74}px">${cnt(yp)}%</b></div>
+  <p class="a" style="--d:1400ms;margin-top:10px;max-width:320px">${line}</p>
+  <p class="small a" style="--d:2000ms;margin-top:10px">${Y.present} из ${Y.total} пар за ${W.year} год</p>`});
+}
+
 if (SP && SP.total) {
   const zero = !SP.present, sp = pct(SP.present, SP.total);
   const subj = W.subjects.filter(s => s[1] === SP.sem && !s[2]).map(s => short(s[0]));
@@ -351,6 +379,19 @@ if (W.first) {
     <i style="--h:${m[0] ? Math.max(3, m[0] / mx * 100) : 0}%;--d:${1300 + i * 70}ms;position:relative;z-index:1"></i><small>${MON[i][0]}</small></div>`).join('')}</div>
   <p class="small a" style="--d:600ms;margin-top:8px"><span class="ac">■</span> ${G('пришёл', 'пришла')} · <span style="opacity:.5">■</span> стояло в расписании</p>
   <p class="a" style="--d:2000ms;margin-top:14px">${Y.present ? `Лучший месяц: ${MONN[best]}, ${W.months[best][0]} ${plural(W.months[best][0], 'пара', 'пары', 'пар')}.` : 'Серые столбики есть, синих нет. Расписание старалось.'}${empty.length >= 3 ? ` А ${empty.length} ${plural(empty.length, 'месяц', 'месяца', 'месяцев')} синие столбики так и не выросли.` : ''}</p>`});
+}
+
+if (SP && AU && SP.total && AU.total) { // весна против осени
+  const sp = pct(SP.present, SP.total), au = pct(AU.present, AU.total), d = au - sp;
+  const verdict = Math.abs(d) < 5 ? `Ничья: что весной, что осенью около ${Math.round((sp + au) / 2)}%. Стабильность — признак мастерства.`
+    : d > 0 ? `Осенью ты ${G('ожил', 'ожила')}: +${d} ${plural(d, 'пункт', 'пункта', 'пунктов')}.${sp === 0 ? ' С нуля, между прочим.' : ''} Новый учебный год, новый ты.`
+    : `Весной ты ${G('был', 'была')} бодрее: осенью минус ${-d} ${plural(-d, 'пункт', 'пункта', 'пунктов')}. Выгорание подкралось незаметно.`;
+  const col = (name, s, v, cls) => `<div><small>${name} · ${s.sem}-й сем</small><div class="big ${cls}">${cnt(v)}%</div><div class="bar"><i style="--w:${Math.max(2, v)}%;--d:900ms;${cls ? 'background:var(--ac2)' : ''}"></i></div><small style="margin-top:8px">${s.present} из ${s.total} пар</small></div>`;
+  add({theme: 'cream', dur: 8500, html: `
+  <div class="kicker a">весна против осени</div>
+  <h2 class="a" style="--d:100ms">${Math.abs(d) < 5 ? 'Два семестра, один темп' : d > 0 ? 'Осень победила' : 'Весна победила'}</h2>
+  <div class="sva a pop" style="--d:400ms">${col('весна', SP, sp, d >= 5 ? '' : 'ac2')}${col('осень', AU, au, d >= 5 ? 'ac2' : '')}</div>
+  <p class="a" style="--d:1600ms;margin-top:18px">${verdict}</p>`});
 }
 
 {
