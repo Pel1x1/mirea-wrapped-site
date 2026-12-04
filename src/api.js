@@ -1,11 +1,22 @@
-const API_URL = (import.meta.env.VITE_API_URL || 'https://ch.pixel-cloud.site:9443/api').replace(/\/$/, '')
+const API_URL = (import.meta.env.VITE_API_URL || 'https://se.pixel-cloud.site/mirea-api').replace(/\/$/, '')
 
 async function request(path, body) {
-  const response = await fetch(`${API_URL}${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 45_000)
+  let response
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    })
+  } catch (error) {
+    if (error?.name === 'AbortError') throw new Error('Сервер отвечает слишком долго. Попробуй ещё раз.')
+    throw new Error('Не удалось связаться с сервером. Проверь интернет и попробуй ещё раз.')
+  } finally {
+    clearTimeout(timeout)
+  }
   let payload = {}
   try { payload = await response.json() } catch { throw new Error('Сервер вернул непонятный ответ. Попробуй ещё раз.') }
   if (!response.ok) throw new Error(payload.error || 'Что-то пошло не так')

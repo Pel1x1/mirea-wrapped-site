@@ -12,7 +12,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Production-сборка: `npm run build`. По умолчанию frontend обращается к развернутому API `https://ch.pixel-cloud.site:9443/api`; для локальной разработки адрес можно переопределить через `VITE_API_URL`.
+Production-сборка: `npm run build`. По умолчанию frontend обращается к развернутому API `https://se.pixel-cloud.site/mirea-api`; для локальной разработки адрес можно переопределить через `VITE_API_URL`.
 
 Backend запускается контейнерами из `backend/compose.yml`. Разрешённые адреса frontend задаются через `ALLOWED_ORIGINS`; для production это `https://mireastats.vercel.app`.
 
