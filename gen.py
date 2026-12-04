@@ -267,6 +267,7 @@ W = {
     'present_days': len(pdays), 'study_days': len(alldays), 'full_days': len(full_days),
     'subjects': subjects, 'subjects_all': subjects_all, 'sems': sems, 'spring': spring, 'autumn': autumn,
     'results': sorted(res_y, key=lambda r: r['date']), 'debts': debts, 'retakes': retakes,
+    'marks_y': {m: ''.join(l[2] for l in yr if loc(l[0]).month == m) for m in range(1, 13) if any(loc(l[0]).month == m for l in yr)},
     'all_time': summ(past), 'exams': exams, 'exam_latest': latest, 'clips': clips,
 }
 open(os.path.join(OUT, 'data.js'), 'w', encoding='utf-8').write('window.W=' + json.dumps(W, ensure_ascii=False) + ';\n')

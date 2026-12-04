@@ -24,19 +24,10 @@ body{position:fixed;inset:0}
   background:var(--bg);overflow:hidden;transition:background .9s var(--ease),color .9s var(--ease);color:var(--fg);
   box-shadow:0 30px 120px rgba(0,0,0,.6)}
 
-/* фон: живые пятна и зерно */
-.blobs{position:absolute;inset:-20%;filter:blur(60px);opacity:.75;pointer-events:none}
-.blob{position:absolute;width:60%;aspect-ratio:1;border-radius:50%;transition:background 1.2s var(--ease)}
-.blob.b1{background:var(--ac);left:-10%;top:5%;animation:drift1 17s ease-in-out infinite alternate}
-.blob.b2{background:var(--ac2);right:-15%;top:40%;animation:drift2 21s ease-in-out infinite alternate}
-.blob.b3{background:var(--ac);left:20%;bottom:-20%;opacity:.5;animation:drift3 19s ease-in-out infinite alternate}
-@keyframes drift1{to{transform:translate(40%,30%) scale(1.3)}}
-@keyframes drift2{to{transform:translate(-50%,-20%) scale(.8)}}
-@keyframes drift3{to{transform:translate(-30%,-40%) scale(1.2)}}
-.grain{position:absolute;inset:-50%;pointer-events:none;opacity:.13;mix-blend-mode:overlay;z-index:50;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  animation:grain .9s steps(6) infinite}
-@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-8%,4%)}40%{transform:translate(5%,-7%)}60%{transform:translate(-4%,9%)}80%{transform:translate(9%,2%)}100%{transform:translate(0,0)}}
+/* фон: топографические кольца (#bgc), см. bgLoop */
+#bgc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
+h1,.h1,.mega,.big,.persona{font-style:italic}
+
 /* верх: полоски прогресса */
 #bars{position:absolute;top:0;left:0;right:0;display:flex;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 12px 0;z-index:40}
 #bars i{flex:1;height:3px;border-radius:3px;background:color-mix(in srgb,var(--fg) 25%,transparent);overflow:hidden}
@@ -211,8 +202,27 @@ p,.p{font:600 clamp(16px,19.0px,20px)/1.35 var(--body)}
 .trait span{font:600 15px/1.35 var(--body)}
 .hint{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:500 11px var(--mono);opacity:.5;letter-spacing:.1em;text-transform:uppercase}
 .center{text-align:center;align-items:center}
-.paused .slide *,.paused .slide *::before,.paused .slide *::after,.paused .blob{animation-play-state:paused!important}
+.paused .slide *,.paused .slide *::before,.paused .slide *::after{animation-play-state:paused!important}
 .abs{position:absolute}
+.studio{--sph:min(500px,calc(var(--h) - 330px));--spw:calc(var(--sph) * 1080 / 1528);justify-content:flex-start;align-items:center;padding-top:calc(64px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.scar{display:flex;gap:14px;width:calc(100% + 52px);margin:0 -26px;padding:4px 0 10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;position:relative;z-index:35;touch-action:pan-x}
+.scar::-webkit-scrollbar{display:none}
+.scar::before,.scar::after{content:"";flex:0 0 calc(50% - 7px - var(--spw) / 2)}
+.sv{position:relative;flex:none;height:var(--sph);aspect-ratio:1080/1528;border-radius:12px;overflow:hidden;scroll-snap-align:center;background:#1a1a1f;box-shadow:0 16px 50px rgba(0,0,0,.55);transform:scale(.86);opacity:.5;transition:transform .35s var(--ease),opacity .35s}
+.sv.cur{transform:none;opacity:1}
+.sv img{width:100%;height:100%;object-fit:contain;display:block}
+.sv .sload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:500 12px var(--mono);opacity:0;pointer-events:none;transition:opacity .2s}
+.sv.busy img{opacity:.3}.sv.busy .sload{opacity:.8}
+.sdots{display:flex;gap:7px;justify-content:center;margin-top:10px;position:relative;z-index:35}
+.sdots i{width:7px;height:7px;border-radius:9px;background:color-mix(in srgb,var(--fg) 30%,transparent);cursor:pointer;transition:width .3s var(--ease),background .3s}
+.sdots i.on{width:22px;background:var(--fg)}
+.sname{font:800 18px var(--body);margin-top:8px;text-align:center}
+.schips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:14px;position:relative;z-index:35}
+.schips button,.sfmt button{font:600 13px var(--body);padding:8px 12px;border-radius:99px;border:1.5px solid color-mix(in srgb,var(--fg) 35%,transparent);background:transparent;color:var(--fg);cursor:pointer}
+.schips button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.sfmt{display:flex;gap:6px;margin-top:8px;position:relative;z-index:35}
+.sfmt button{font:500 11px var(--mono);padding:6px 10px}.sfmt button.on{background:#c6ff3d;color:#0d0f0a;border-color:#c6ff3d}
+
 .stack{display:flex;gap:10px;align-items:flex-end;height:170px;margin-top:22px}
 .stack>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
 .stack .seg{width:100%;height:0;transition:height 1.2s var(--ease) var(--d)}
@@ -229,7 +239,7 @@ p,.p{font:600 clamp(16px,19.0px,20px)/1.35 var(--body)}
 <body>
 <div id="outer"></div>
 <div id="stage">
-  <div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+  <canvas id="bgc"></canvas>
   <div id="slides"></div>
   <div id="tap"><div id="tprev"></div><div id="tnext"></div></div>
   <div id="bars"></div>
@@ -238,7 +248,6 @@ p,.p{font:600 clamp(16px,19.0px,20px)/1.35 var(--body)}
     <button id="bmute" aria-label="звук"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
   </div>
   <div id="now"><div class="eq"><s></s><s></s><s></s></div><img alt=""><div><span class="t"></span><small class="ar"></small></div></div>
-  <div class="grain"></div>
 </div>
 <script src="data.js"></script>
 <script>
@@ -262,13 +271,13 @@ const yrs = W.sems && W.sems.length ? Math.round(W.sems.length / 2 * 10) / 10 : 
 const yrsT = !W.sems || W.sems.length < 2 ? 'семестр' : `${String(yrs).replace('.', ',')} ${yrs % 1 ? 'года' : plural(yrs, 'год', 'года', 'лет')}`;
 const since = W.sems && W.sems[0] ? (([m, y]) => `${MONG[+m - 1]} ${y}`)(W.sems[0].from.split('.')) : '';
 
-const TH = {
-  lime: ['#0d0f0a', '#f4f6ea', '#c6ff3d', '#2fd6a0'], pink: ['#1a0716', '#ffeefa', '#ff4fd8', '#7b5cff'],
-  blue: ['#050a1f', '#eef2ff', '#4f8bff', '#33e1ff'], orange: ['#f2ebdf', '#1c120a', '#ff5a1f', '#ffb21f'],
-  red: ['#170404', '#fff0ec', '#ff3b30', '#ff9f0a'], mint: ['#04140f', '#eafff6', '#3dffb0', '#c6ff3d'],
-  violet: ['#0e0820', '#f1ecff', '#a77bff', '#ff4fd8'], cream: ['#f5f0e6', '#141210', '#1f4dff', '#ff4fd8'],
-  yellow: ['#ffe14d', '#16130a', '#16130a', '#ff4fd8'], ink: ['#000000', '#ffffff', '#ffffff', '#c6ff3d'],
-  acid: ['#c6ff3d', '#0d0f0a', '#0d0f0a', '#ff4fd8'],
+const TH = { // тёмные фоны, неоновые акценты; фон слайда рисуют топографические кольца
+  lime: ['#06080a', '#f2f5ea', '#c6ff3d', '#2fe0ff'], pink: ['#0c0410', '#fff0fb', '#ff4fd8', '#7b6bff'],
+  blue: ['#04061a', '#eef2ff', '#7b93ff', '#33e1ff'], orange: ['#110603', '#fff1e8', '#ff6a3d', '#ffd23f'],
+  red: ['#110304', '#fff0ec', '#ff3b4f', '#ff9f0a'], mint: ['#02100c', '#eafff6', '#3dffb0', '#c6ff3d'],
+  violet: ['#09061a', '#f1ecff', '#a77bff', '#ff4fd8'], cream: ['#060812', '#eef2ff', '#a9b8ff', '#ff7f7f'],
+  yellow: ['#0b0a02', '#fffbe6', '#ffe14d', '#ff4fd8'], ink: ['#000000', '#ffffff', '#ffffff', '#c6ff3d'],
+  acid: ['#050800', '#f4ffe0', '#c6ff3d', '#ff4fd8'],
 };
 const S = [];
 const add = (o) => S.push(o);
@@ -525,27 +534,18 @@ if (W.sems && W.sems.length > 1) {
   ${tr.slice(0, 5).map(([t], i) => `<div class="trait a left" style="--d:${1100 + i * 250}ms"><b>0${i + 1}</b><span>${t}</span></div>`).join('')}`});
 }
 
-{ // итоговая карточка
-  const sb = (W.subjects_all || []).filter(s => s[3] >= 10).sort((a, b) => b[2] / b[3] - a[2] / a[3]);
-  const g = [];
-  g.push(`<div><small>пар посещено</small><b class="num">${Y.present}/${Y.total}</b></div>`);
-  g.push(yp < 50 ? `<div><small>прогуляно часов</small><b class="num">${fmt(skipH)}</b></div>` : `<div><small>часов на парах</small><b class="num">${fmt(W.hours_present)}</b></div>`);
-  if (SP && SP.total) g.push(`<div><small>весна</small><b class="num">${SP.present}/${SP.total}</b></div>`);
-  if (closed.length) g.push(late.length > closed.length / 2 ? `<div><small>оценок вне сессии</small><b class="num">${late.length}/${closed.length}</b></div>` : `<div><small>оценок в сессию</small><b class="num">${closed.length - late.length}/${closed.length}</b></div>`);
-  if (sb[0]) g.push(`<div><small>любимый предмет</small><b>${esc(short(sb[0][0]))}</b></div>`);
-  if (W.first) g.push(`<div><small>первая пара года</small><b>${dm(W.first.at.split(' ')[0])}</b></div>`);
-  add({theme: 'ink', dur: 0, clip: pick('t0'), html: `
-  <div class="card a pop" style="--d:150ms" id="card">
-    <div class="h">${W.group ? esc(W.group) + ' · ' : ''}${W.year}</div>
-    <div class="persona" style="font-size:30px;margin-top:10px">${esc(PNAME)}</div>
-    <div class="grid">${g.join('')}</div>
-    <div class="foot"><span>универ wrapped · пульс</span><span>${esc(W.generated)}</span></div>
+{ // студия итоговых картинок: шаблоны рисуются на canvas, превью прямо на слайде
+  add({theme: 'ink', dur: 0, clip: pick('t0'), cls: 'studio', html: `
+  <div class="kicker a" style="--d:0ms;margin-bottom:10px">поделиться итогами</div>
+  <div class="scar a pop" style="--d:150ms" id="scar"></div>
+  <div class="sdots a" style="--d:400ms" id="sdots"></div>
+  <div class="sname a" style="--d:450ms" id="sname"></div>
+  <div class="a" style="--d:800ms;display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <button class="btn" id="save" style="margin-top:14px;padding:13px 20px;font-size:15px">Сохранить</button>
+    <button class="btn ghost" id="share" style="margin-top:14px;padding:13px 18px;font-size:15px">Поделиться</button>
+    <button class="btn ghost" id="again" style="margin-top:14px;padding:13px 16px;font-size:15px">↺</button>
   </div>
-  <div class="a" style="--d:900ms;display:flex;gap:10px;flex-wrap:wrap">
-    <button class="btn" id="save" style="margin-top:20px;padding:14px 20px;font-size:15px">Сохранить картинку</button>
-    <button class="btn ghost" id="again" style="margin-top:20px;padding:14px 20px;font-size:15px">↺ Ещё раз</button>
-  </div>
-  <p class="small a" style="--d:1200ms;margin-top:14px">Увидимся в ${W.year + 1}.${yp < 50 ? ' Возможно, даже на паре.' : ''}</p>`});
+  <p class="small a" style="--d:1100ms;margin-top:10px;text-align:center">Увидимся в ${W.year + 1}.${yp < 50 ? ' Возможно, даже на паре.' : ''}</p>`});
 }
 
 document.title = `универ · итоги ${W.year}`; $('#toplbl').textContent = `пульс · итоги ${W.year}`;
@@ -570,7 +570,39 @@ S.forEach((s, i) => {
 const fills = $$('#bars b');
 let cur = -1, t0 = 0, paused = false, pauseAt = 0, raf = 0, started = false;
 
+
+/* ---------- фон: переливающиеся топографические кольца, форма из цифр пользователя */
+let curTheme = 'lime';
+const bgc = $('#bgc'), bgx = bgc.getContext('2d');
+const K1 = 3 + (Y.present % 4), K2 = 5 + (Y.total % 3), SPD = .25 + yp / 250, NR = 14;
+function bgSize() { const r = stage.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); bgc.width = Math.round(r.width * d); bgc.height = Math.round(r.height * d); }
+function bgLoop(now) {
+  requestAnimationFrame(bgLoop);
+  if (paused && started) return;
+  const [bg, , ac, ac2] = TH[curTheme] || TH.ink, W_ = bgc.width, H_ = bgc.height; if (!W_) return;
+  const t2 = now / 1000 * SPD, cx = W_ * (.55 + .12 * Math.sin(t2 * .37)), cy = H_ * (.38 + .08 * Math.cos(t2 * .29)), base = Math.max(W_, H_) / (NR + 2);
+  bgx.fillStyle = bg; bgx.fillRect(0, 0, W_, H_);
+  bgx.lineWidth = Math.max(1.5, W_ / 260);
+  for (let i = 0; i < NR; i++) {
+    const r0 = base * (i + 1.2), amp = base * (.18 + i * .045);
+    bgx.beginPath();
+    for (let s = 0; s <= 120; s++) {
+      const a = s / 120 * Math.PI * 2;
+      const r = r0 + amp * Math.sin(K1 * a + t2 * 1.3 + i * .55) + amp * .6 * Math.sin(K2 * a - t2 * .9 + i * .3);
+      const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a) * 1.15;
+      s ? bgx.lineTo(px, py) : bgx.moveTo(px, py);
+    }
+    bgx.strokeStyle = i % 2 ? ac2 : ac; bgx.globalAlpha = .55 - i * .028; bgx.stroke();
+  }
+  bgx.globalAlpha = 1;
+  // затемнение под текстом, чтобы читалось
+  const g = bgx.createLinearGradient(0, 0, 0, H_); g.addColorStop(0, bg + 'aa'); g.addColorStop(.45, bg + '55'); g.addColorStop(1, bg + 'dd');
+  bgx.fillStyle = g; bgx.fillRect(0, 0, W_, H_);
+}
+bgSize(); addEventListener('resize', () => setTimeout(bgSize, 50)); requestAnimationFrame(bgLoop);
+
 function theme(name) {
+  curTheme = name;
   const [bg, fg, ac, ac2] = TH[name] || TH.ink;
   for (const el of [stage, document.documentElement]) {
     el.style.setProperty('--bg', bg); el.style.setProperty('--fg', fg);
@@ -610,6 +642,7 @@ function show(i) {
   s.el.classList.add('on');
   fills.forEach((f, k) => f.style.width = k < i ? '100%' : '0');
   countUp(s.el);
+  if (s.cls === 'studio' && typeof renderPreview === 'function') renderPreview();
   if (started) music(clipFor(i));
   t0 = performance.now(); pauseAt = 0;
   if (paused) pauseAt = t0;
@@ -721,46 +754,242 @@ $$('.slide')[S.length - 1].addEventListener('pointerup', e => {
 });
 $$('.slide')[S.length - 1].style.pointerEvents = 'auto';
 
-/* ---------- сохранить карточку в PNG (рисуем на canvas вручную) */
-async function saveCard() {
-  const w = 1080, h = 1920, c = document.createElement('canvas'); c.width = w; c.height = h;
-  const x = c.getContext('2d'); const lime = TH.lime[2];
-  await Promise.all(['900 92px Unbounded', '800 40px Manrope', '500 30px "JetBrains Mono"'].map(f => document.fonts.load(f, 'Аа Яя Zz 0123456789 ·/').catch(() => {})));
+/* ---------- студия картинок: 5 шаблонов × 2 формата, всё рисуется на canvas вручную */
+const TPL = [
+  {id: 'main', name: 'Итоги'}, {id: 'receipt', name: 'Чек'}, {id: 'cert', name: 'Справка'},
+];
+let tplCur = 'main', fmtCur = 'a5', lastBlob = null, renderSeq = 0;
+
+async function fontsReady() {
+  await Promise.all(['900 92px Unbounded', '700 40px Unbounded', '800 40px Manrope', '600 40px Manrope', '400 40px Manrope', '500 30px "JetBrains Mono"']
+    .map(f => document.fonts.load(f, 'Аа Яя Zz 0123456789 ·/%№').catch(() => {})));
   await document.fonts.ready;
-  const fit = (txt, X, Y, maxW, wt, size, fam, min = size * .55) => {
-    let sz = size; x.font = `${wt} ${sz}px ${fam}`;
-    while (x.measureText(txt).width > maxW && sz > min) { sz -= 1; x.font = `${wt} ${sz}px ${fam}`; }
-    let t = txt; while (x.measureText(t).width > maxW && t.length > 3) t = t.slice(0, -2) + '…';
-    x.fillText(t, X, Y);
-  };
-  x.fillStyle = '#0b0b0f'; x.fillRect(0, 0, w, h);
-  const gr = x.createRadialGradient(200, 300, 50, 200, 300, 900); gr.addColorStop(0, 'rgba(198,255,61,.55)'); gr.addColorStop(1, 'rgba(198,255,61,0)');
-  x.fillStyle = gr; x.fillRect(0, 0, w, h);
-  const gr2 = x.createRadialGradient(900, 1500, 50, 900, 1500, 900); gr2.addColorStop(0, 'rgba(255,79,216,.5)'); gr2.addColorStop(1, 'rgba(255,79,216,0)');
-  x.fillStyle = gr2; x.fillRect(0, 0, w, h);
-  x.beginPath(); x.roundRect(70, 120, 940, 1680, 60); x.fillStyle = lime; x.fill();
-  x.fillStyle = '#0d0f0a';
-  fit(((W.group ? W.group + ' · ' : '') + W.year).toUpperCase(), 130, 250, 820, 900, 64, 'Unbounded');
-  fit(PERSONA[0].toUpperCase(), 130, 400, 820, 900, 104, 'Unbounded'); fit(PERSONA[1].toUpperCase(), 130, 510, 820, 900, 104, 'Unbounded');
-  const big = (X, Y, title, v) => { x.globalAlpha = .6; x.font = '500 30px "JetBrains Mono"'; x.fillText(title.toUpperCase(), X, Y); x.globalAlpha = 1; fit(v, X, Y + 110, 400, 900, 96, 'Unbounded'); };
-  big(130, 660, 'пар посещено', `${Y.present}/${Y.total}`);
-  big(560, 660, yp < 50 ? 'прогуляно часов' : 'часов на парах', fmt(yp < 50 ? skipH : W.hours_present));
-  big(130, 920, 'посещаемость', `${yp}%`);
-  if (late.length > closed.length / 2) big(560, 920, 'вне сессии', `${late.length}/${closed.length}`); else big(560, 920, 'в сессию', closed.length ? `${closed.length - late.length}/${closed.length}` : '—');
-  big(130, 1180, 'учебных дней', `${W.present_days}/${W.study_days}`);
-  big(560, 1180, `за ${yrsT}`, `${pct(W.all_time.present, W.all_time.total)}%`);
-  const sb = (W.subjects_all || []).filter(s => s[3] >= 10).sort((a, b) => b[2] / b[3] - a[2] / a[3]);
-  x.globalAlpha = .6; x.font = '500 30px "JetBrains Mono"'; x.fillText('ЛЮБИМЫЙ ПРЕДМЕТ', 130, 1440); x.globalAlpha = 1;
-  fit(sb[0] ? short(sb[0][0]) : '—', 130, 1510, 820, 800, 48, 'Manrope', 28);
-  x.globalAlpha = .6; x.font = '500 30px "JetBrains Mono"'; x.fillText('ПЕРВАЯ ПАРА ГОДА', 130, 1600); x.globalAlpha = 1;
-  fit(W.first ? `${dm(W.first.at.split(' ')[0])}, ${W.first.at.split(' ')[1]}` : '—', 130, 1670, 820, 800, 48, 'Manrope', 28);
-  x.globalAlpha = .6; x.font = '500 28px "JetBrains Mono"'; x.fillText('УНИВЕР WRAPPED · ПУЛЬС', 130, 1750); x.globalAlpha = 1;
-  c.toBlob(async b => {
-    const f = new File([b], `univer-${W.year}.png`, {type: 'image/png'});
-    if (navigator.canShare && navigator.canShare({files: [f]})) { try { await navigator.share({files: [f]}); return; } catch (e) {} }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `univer-${W.year}.png`; a.click();
-  }, 'image/png');
 }
+
+// все картинки — «настоящие» документы: ровный фон, бумага с мягкой тенью, никаких градиентов
+const CARD_HEAD = () => ((W.group ? W.group + ' · ' : '') + W.year).toUpperCase();
+function drawCard(tpl, form) {
+  const A5 = form === 'a5', w = 1080, h = form === 'story' ? 1920 : A5 ? 1528 : 1350, S = form === 'story';
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  let x = c.getContext('2d');
+  const FAM = {u: 'Unbounded, sans-serif', m: '"JetBrains Mono", monospace', b: 'Manrope, sans-serif', s: 'Georgia, "Times New Roman", "Liberation Serif", "DejaVu Serif", serif'};
+  const F = (wt, sz, fam) => `${wt} ${sz}px ${FAM[fam]}`;
+  const T = (txt, X, Y_, maxW, wt, sz, fam, col, align = 'left', min = .55) => {
+    txt = String(txt); let s = sz; x.font = F(wt, s, fam);
+    while (x.measureText(txt).width > maxW && s > sz * min) { s -= 1; x.font = F(wt, s, fam); }
+    let t = txt; while (x.measureText(t).width > maxW && t.length > 3) t = t.slice(0, -2) + '…';
+    x.fillStyle = col; x.textAlign = align; x.fillText(t, X, Y_); x.textAlign = 'left';
+  };
+  const P = (txt, X, Y_, maxW, wt, sz, fam, col, lh = 1.35, maxLines = 12, indent = 0) => {
+    x.font = F(wt, sz, fam); x.fillStyle = col;
+    const words = String(txt).split(' '); let line = '', n = 0, first = true;
+    for (const wd of words) {
+      const t = line ? line + ' ' + wd : wd, off = first ? indent : 0;
+      if (x.measureText(t).width > maxW - off && line) { x.fillText(line, X + off, Y_); Y_ += sz * lh; line = wd; first = false; if (++n >= maxLines) { line = ''; break; } }
+      else line = t;
+    }
+    if (line) { x.fillText(line, X + (first ? indent : 0), Y_); Y_ += sz * lh; }
+    return Y_;
+  };
+  const sheet = (X, Y_, W_, H_, col) => { x.save(); x.shadowColor = 'rgba(40,30,20,.28)'; x.shadowBlur = 40; x.shadowOffsetY = 14; x.fillStyle = col; x.fillRect(X, Y_, W_, H_); x.restore(); };
+  const desk = col => { x.fillStyle = col; x.fillRect(0, 0, w, h); };
+  const fineprint = (col, y) => { x.globalAlpha = .55; T(`универ wrapped · пульс РТУ МИРЭА · ${W.generated.split(' ')[0]}`, w / 2, y, 900, 500, 22, 'm', col, 'center'); x.globalAlpha = 1; };
+  const rnd = (() => { let s = Y.present * 7919 + Y.total * 104729 + W.year; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const persona = `${PERSONA[0]} ${PERSONA[1].toLowerCase()}`;
+  const sbTop = (W.subjects_all || []).filter(s => s[3] >= 10).sort((a, b) => b[2] / b[3] - a[2] / a[3])[0];
+  const absent = Y.total - Y.present;
+  const pen = {blue: '#1d3fa8', red: '#c1272d'};
+
+  /* ---------------- итоги ---------------- */
+  if (tpl === 'main') {
+    const [bg, fg, ac, ac2] = ['#06080a', '#f2f5ea', '#c6ff3d', '#ff4fd8'];
+    desk(bg);
+    const art = S ? 760 : A5 ? 600 : 520, cx = w * .5, cy = art * .55, base = art / 13;
+    x.save(); x.beginPath(); x.rect(0, 0, w, art); x.clip();
+    x.lineWidth = 4;
+    for (let i = 0; i < 12; i++) {
+      const r0 = base * (i + 1), amp = base * (.2 + i * .05); x.beginPath();
+      for (let s = 0; s <= 160; s++) { const a = s / 160 * Math.PI * 2, r = r0 + amp * Math.sin(K1 * a + i * .55) + amp * .6 * Math.sin(K2 * a + i * .3); const px = cx + r * Math.cos(a) * 1.2, py = cy + r * Math.sin(a); s ? x.lineTo(px, py) : x.moveTo(px, py); }
+      x.strokeStyle = i % 2 ? ac2 : ac; x.globalAlpha = .9 - i * .05; x.stroke();
+    }
+    x.globalAlpha = 1;
+    const fade = x.createLinearGradient(0, art * .45, 0, art); fade.addColorStop(0, bg + '00'); fade.addColorStop(1, bg); x.fillStyle = fade; x.fillRect(0, art * .45, w, art * .55 + 2); x.restore();
+    const slant = (txt, X, Y_, maxW, sz, col) => { x.save(); x.translate(X, Y_); x.transform(1, 0, -.18, 1, 0, 0); T(txt, 0, 0, maxW, 900, sz, 'u', col); x.restore(); };
+    let y = art + ((S || A5) ? 10 : -10);
+    x.globalAlpha = .7; T(`${CARD_HEAD()} · ТВОЙ ТИП`, 80, y, 920, 500, 26, 'm', fg); x.globalAlpha = 1; y += (S || A5) ? 100 : 86;
+    slant(PERSONA[0].toUpperCase(), 80, y, 940, (S || A5) ? 92 : 80, ac); y += (S || A5) ? 96 : 82;
+    slant(PERSONA[1].toUpperCase(), 80, y, 940, (S || A5) ? 92 : 80, ac); y += (S || A5) ? 90 : 64;
+    const all = (W.subjects_all || []), byPct = (a, b) => b[2] / b[3] - a[2] / a[3] || b[3] - a[3];
+    let topS = all.filter(s => s[3] >= 10).sort(byPct); if (!topS.length) topS = [...all].sort(byPct); topS = topS.slice(0, (S || A5) ? 5 : 3);
+    const antiS = [...all].sort((a, b) => (b[3] - b[2]) - (a[3] - a[2])).slice(0, (S || A5) ? 5 : 3);
+    const col = (X, title, items, color) => { x.globalAlpha = .7; T(title.toUpperCase(), X, y, 440, 500, 24, 'm', fg); x.globalAlpha = 1; items.forEach((s, i) => { T(`${i + 1}`, X, y + 58 + i * 54, 40, 900, 30, 'u', color); T(short(s[0]), X + 46, y + 58 + i * 54, 400, 700, 30, 'b', fg, 'left', .78); }); };
+    col(80, 'любимые предметы', topS, ac); col(560, 'зал позора', antiS, ac2);
+    y += 58 + ((S || A5) ? 5 : 3) * 54 + ((S || A5) ? 60 : 30);
+    const big = (X, title, v, color) => { x.globalAlpha = .7; T(title.toUpperCase(), X, y, 440, 500, 24, 'm', fg); x.globalAlpha = 1; slant(v, X, y + ((S || A5) ? 100 : 86), 440, (S || A5) ? 88 : 72, color); };
+    big(80, 'пар посещено', `${Y.present}/${Y.total}`, fg);
+    big(560, closed.length && late.length > closed.length / 2 ? 'оценок вне сессии' : yp < 50 ? 'часов прогула' : 'часов на парах',
+        closed.length && late.length > closed.length / 2 ? `${late.length}/${closed.length}` : fmt(yp < 50 ? skipH : W.hours_present), fg);
+    x.globalAlpha = .5; T(`универ wrapped · пульс РТУ МИРЭА`, 80, h - ((S || A5) ? 70 : 44), 700, 500, 24, 'm', fg); T(W.generated.split(' ')[0], w - 80, h - ((S || A5) ? 70 : 44), 300, 500, 24, 'm', fg, 'right'); x.globalAlpha = 1;
+  }
+
+  /* ---------------- чек ---------------- */
+  if (tpl === 'receipt') {
+    desk('#d6d1c6');
+    const pw = 720, px = (w - pw) / 2, L = px + 48, R = px + pw - 48, mid = w / 2, ink = '#262626', sp = S ? 44 : 38, fs = 27;
+    const body = y => {
+      const row = (a, b, bold) => { x.font = F(bold ? 800 : 500, fs, 'm'); x.fillStyle = ink; x.fillText(a, L, y); x.textAlign = 'right'; x.fillText(b, R, y); x.textAlign = 'left'; y += sp; };
+      const item = (name, qty, sum) => { T(name.toUpperCase(), L, y, R - L, 500, fs, 'm', ink); y += sp * .82; row(`   ${qty} × 1,00`, `=${sum},00`); };
+      const rule = ch => { x.font = F(500, fs, 'm'); x.fillStyle = ink; let s = ''; while (x.measureText(s + ch).width < R - L) s += ch; x.fillText(s, L, y); y += sp; };
+      T('РТУ МИРЭА', mid, y, R - L, 800, 34, 'm', ink, 'center'); y += sp;
+      T('Москва, пр-т Вернадского, 78', mid, y, R - L, 500, fs, 'm', ink, 'center'); y += sp;
+      T(`ИНН ${W.year}000000  ${W.group || ''}`.trim(), mid, y, R - L, 500, fs, 'm', ink, 'center'); y += sp * 1.3;
+      T('КАССОВЫЙ ЧЕК', mid, y, R - L, 800, 30, 'm', ink, 'center'); y += sp;
+      row('ПРИХОД', `№ ${Y.present}`); row('СМЕНА', `№ ${W.year}`);
+      rule('-');
+      item('Пара (посещена)', Y.present, Y.present);
+      item('Пара (пропуск)', absent, absent);
+      if (S) item(yp < 50 ? 'Час прогула' : 'Час на парах', fmt(yp < 50 ? skipH : W.hours_present).replace(/\s/g, ''), fmt(yp < 50 ? skipH : W.hours_present).replace(/\s/g, ''));
+      item('День в вузе', W.present_days, W.present_days);
+      if (closed.length) { item('Оценка в сессию', closed.length - late.length, closed.length - late.length); item('Оценка вне сессии', late.length, late.length); }
+      if (S && W.debts && W.debts.length) item('Долг (в наличии)', W.debts.length, W.debts.length);
+      rule('=');
+      x.font = F(800, 46, 'm'); x.fillStyle = ink; x.fillText('ИТОГ', L, y + 8); x.textAlign = 'right'; x.fillText(`≡${yp}%`, R, y + 8); x.textAlign = 'left'; y += sp * 1.6;
+      row('ПОСЕЩАЕМОСТЬ', `${Y.present}/${Y.total}`);
+      T('СТАТУС:', L, y, R - L, 500, fs, 'm', ink); y += sp * .9;
+      y = P(persona.toUpperCase(), L, y, R - L, 800, fs, 'm', ink, 1.3, 2);
+      if (S && sbTop) { T('ХИТ ГОДА:', L, y, R - L, 500, fs, 'm', ink); y += sp * .9; y = P(short(sbTop[0]).toUpperCase(), L, y, R - L, 500, fs, 'm', ink, 1.3, 2); }
+      rule('-');
+      row('ФН', `99990789${String(W.year).slice(2)}`); row('ФД', `${Y.total}`); row('ФП', `${(Y.present * 9301 + Y.total * 49297) % 9999999999}`.padStart(10, '0'));
+      // QR-код: три метки и псевдослучайные модули
+      const q = S ? 260 : 200, n = 25, cell = q / n, qx = mid - q / 2, qy = y + 10;
+      x.fillStyle = ink;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const fin = (i < 7 && j < 7) || (i < 7 && j >= n - 7) || (i >= n - 7 && j < 7);
+        if (!fin && rnd() < .48) x.fillRect(qx + j * cell, qy + i * cell, cell + .5, cell + .5);
+      }
+      for (const [i, j] of [[0, 0], [0, n - 7], [n - 7, 0]]) {
+        x.fillRect(qx + j * cell, qy + i * cell, 7 * cell, 7 * cell); x.fillStyle = '#fbfaf7'; x.fillRect(qx + (j + 1) * cell, qy + (i + 1) * cell, 5 * cell, 5 * cell);
+        x.fillStyle = ink; x.fillRect(qx + (j + 2) * cell, qy + (i + 2) * cell, 3 * cell, 3 * cell);
+      }
+      y = qy + q + sp * 1.2;
+      T(yp < 50 ? 'СПАСИБО! ПРИХОДИТЕ ЕЩЁ (НА ПАРЫ)' : 'СПАСИБО ЗА ПОСЕЩЕНИЕ!', mid, y, R - L, 800, fs, 'm', ink, 'center');
+      return y + 40;
+    };
+    const real = x; x = document.createElement('canvas').getContext('2d'); const hh = body(0) + 70; x = real;
+    const top = Math.max(30, (h - hh) / 2 - 10), bot = top + hh;
+    x.save(); x.shadowColor = 'rgba(40,30,20,.3)'; x.shadowBlur = 36; x.shadowOffsetY = 12;
+    x.beginPath(); x.moveTo(px, top); const z = 22;
+    for (let X = px; X < px + pw; X += z) { x.lineTo(X + z / 2, top + 10); x.lineTo(X + z, top); }
+    x.lineTo(px + pw, bot); for (let X = px + pw; X > px; X -= z) { x.lineTo(X - z / 2, bot - 10); x.lineTo(X - z, bot); }
+    x.closePath(); x.fillStyle = '#fbfaf7'; x.fill(); x.restore();
+    body(top + 70);
+    fineprint('#3b372f', h - 24);
+  }
+
+  /* ---------------- справка ---------------- */
+  if (tpl === 'cert') {
+    desk('#cfd3d6');
+    const sw = A5 ? w : 900, sx = (w - sw) / 2, ink = '#111';
+    const draw = (sy, shh) => {
+      const L = sx + (A5 ? 100 : 80), R = sx + sw - (A5 ? 100 : 80), ink = '#111', sc = A5 ? 1.05 : S ? 1 : .86;
+      // угловой штамп
+      let y = sy + 90 * sc; const stw = 380, scx = L + stw / 2;
+      ['Минобрнауки России', 'федеральное государственное', 'бюджетное образовательное', 'учреждение высшего образования', '«МИРЭА — Российский', 'технологический университет»', 'РТУ МИРЭА'].forEach((l, i) => {
+        T(l, scx, y, stw, i === 6 ? 700 : 400, i === 6 ? 24 : 19, 's', ink, 'center'); y += i === 5 ? 34 : 25;
+      });
+      y += 8; T(`«${W.generated.slice(0, 2)}» ${MONG[+W.generated.slice(3, 5) - 1]} ${W.year} г.   № ${Y.present}/${Y.total}`, scx, y, stw, 400, 19, 's', ink, 'center');
+      y += 110 * sc;
+      T('СПРАВКА', w / 2, y, sw, 700, A5 ? 64 : 52, 's', ink, 'center'); y += 80 * sc;
+      const fsz = A5 ? 31 : S ? 30 : 26, lh = A5 ? 1.55 : S ? 1.6 : 1.5;
+      const who = W.group ? `${G('студенту', 'студентке')} группы ${W.group}` : G('студенту', 'студентке');
+      const par = [
+        `Дана ${who} в том, что в ${W.year} году ${G('он', 'она')} ${G('посетил', 'посетила')} ${Y.present} ${plural(Y.present, 'учебное занятие', 'учебных занятия', 'учебных занятий')} из ${Y.total} предусмотренных расписанием, что составляет ${yp}%.`,
+        closed.length ? `За отчётный период ${G('им', 'ею')} получено ${closed.length} ${plural(closed.length, 'оценка', 'оценки', 'оценок')}, из них ${late.length ? `${late.length} — вне сроков сессии` : 'все — в сроки сессии'}${W.debts && W.debts.length ? `; академических задолженностей: ${W.debts.length}` : ''}.` : '',
+        W.gap_study >= 10 ? `Наибольший непрерывный период отсутствия: ${W.gap_study} ${plural(W.gap_study, 'учебный день', 'учебных дня', 'учебных дней')}.` : '',
+        `По совокупности сведений ${G('признан', 'признана')}: ${persona.toLowerCase()}.`,
+        'Справка выдана для предъявления по месту требования.',
+      ].filter(Boolean);
+      for (const p of par) y = P(p, L, y, R - L, 400, fsz, 's', ink, lh, 8, 60) + fsz * .45;
+      // подпись и печать
+      const by = y + (A5 ? 110 : 90);
+      T('Начальник отдела учёта прогулов', L, by, 420, 400, 24, 's', ink);
+      x.strokeStyle = '#222'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(L + 440, by + 4); x.lineTo(L + 600, by + 4); x.stroke();
+      x.strokeStyle = pen.blue; x.lineWidth = 3.2; x.beginPath(); x.moveTo(L + 450, by - 2);
+      x.bezierCurveTo(L + 470, by - 50, L + 495, by + 20, L + 515, by - 18); x.bezierCurveTo(L + 530, by - 40, L + 545, by + 8, L + 570, by - 22); x.lineTo(L + 600, by - 6); x.stroke();
+      T('П. Ульс', R, by, 200, 400, 24, 's', ink, 'right');
+      T('М.П.', L + 40, by + 80, 100, 400, 22, 's', ink);
+      const cx = L + 330, cy = by + 40, r = 112;
+      x.save(); x.translate(cx, cy); x.rotate(-.18); x.globalAlpha = .78; x.strokeStyle = '#2b45a6'; x.fillStyle = '#2b45a6';
+      x.lineWidth = 4; x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.stroke(); x.lineWidth = 2; x.beginPath(); x.arc(0, 0, r - 30, 0, Math.PI * 2); x.stroke();
+      const ring = '• РТУ МИРЭА • ДЛЯ СПРАВОК • ПУЛЬС ', n = ring.length; x.font = F(700, 19, 'b'); x.textAlign = 'center';
+      for (let i = 0; i < n; i++) { x.save(); x.rotate(i / n * Math.PI * 2); x.fillText(ring[i], 0, -r + 21); x.restore(); }
+      x.font = F(700, 34, 's'); x.fillText(`${yp}%`, 0, 8); x.font = F(400, 16, 's'); x.fillText(String(W.year), 0, 34); x.restore();
+      return by + 200;
+    };
+    const real = x; x = document.createElement('canvas').getContext('2d'); const need = draw(0, 0) + 40; x = real;
+    let sy = 0, shh = h;
+    if (A5) { x.fillStyle = '#fdfdfb'; x.fillRect(0, 0, w, h); draw(Math.max(0, (h - need) / 2.6), h); }
+    else { shh = Math.min(h - 60, Math.max(need, S ? sw * 1.414 : need)); sy = (h - shh) / 2; sheet(sx, sy, sw, shh, '#fdfdfb'); draw(sy, shh); }
+    x.globalAlpha = .45; T('не является официальным документом · универ wrapped', w / 2, sy + shh - 34, sw - 100, 400, 18, 's', ink, 'center'); x.globalAlpha = 1;
+  }
+
+  return c;
+}
+
+// карусель стилей как в Spotify: листаешь вбок, сохраняется тот, что на экране
+const blobs = {};
+async function renderOne(id, seq) {
+  const c = drawCard(id, fmtCur);
+  return new Promise(res => c.toBlob(b => {
+    if (seq === renderSeq) {
+      blobs[id] = b; const im = $(`#scar img[data-t="${id}"]`);
+      if (im) { if (im.src.startsWith('blob:')) URL.revokeObjectURL(im.src); im.src = URL.createObjectURL(b); im.parentElement.classList.remove('busy'); }
+    }
+    res();
+  }, 'image/png'));
+}
+async function renderPreview() {
+  const seq = ++renderSeq, car = $('#scar'); if (!car) return;
+  $$('#scar .sv').forEach(el => { el.classList.add('busy'); el.style.aspectRatio = '1080/1528'; });
+  await fontsReady(); if (seq !== renderSeq) return;
+  await renderOne(tplCur, seq); // сначала текущий, потом остальные
+  for (const t of TPL) { if (seq !== renderSeq) return; if (t.id !== tplCur) { await new Promise(r => setTimeout(r, 30)); await renderOne(t.id, seq); } }
+}
+function cardFile() { return new File([blobs[tplCur]], `univer-${W.year}-${tplCur}.png`, {type: 'image/png'}); }
+async function saveCard() {
+  if (!blobs[tplCur]) await renderPreview();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blobs[tplCur]); a.download = cardFile().name; a.click();
+}
+async function shareCard() {
+  if (!blobs[tplCur]) await renderPreview();
+  const f = cardFile();
+  if (navigator.canShare && navigator.canShare({files: [f]})) { try { await navigator.share({files: [f], title: `Мой ${W.year} в универе`}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  saveCard();
+}
+(() => {
+  const car = $('#scar'); if (!car) return;
+  car.innerHTML = TPL.map(t => `<div class="sv busy" data-t="${t.id}"><img data-t="${t.id}" alt="${t.name}"><div class="sload">рисую…</div></div>`).join('');
+  $('#sdots').innerHTML = TPL.map(t => `<i data-t="${t.id}"></i>`).join('');
+  const setCur = id => {
+    tplCur = id;
+    $$('#sdots i').forEach(d => d.classList.toggle('on', d.dataset.t === id));
+    $('#sname').textContent = TPL.find(t => t.id === id).name;
+    $$('#scar .sv').forEach(s => s.classList.toggle('cur', s.dataset.t === id));
+  };
+  setCur(tplCur);
+  // текущий стиль = тот, чей центр ближе к центру ленты
+  let raf2 = 0;
+  car.addEventListener('scroll', () => { cancelAnimationFrame(raf2); raf2 = requestAnimationFrame(() => {
+    const mid = car.scrollLeft + car.clientWidth / 2; let best = null, bd = 1e9;
+    $$('.sv', car).forEach(s => { const d = Math.abs(s.offsetLeft + s.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = s; } });
+    if (best && best.dataset.t !== tplCur) setCur(best.dataset.t);
+  }); });
+  const go = id => { const s = $(`#scar .sv[data-t="${id}"]`); car.scrollTo({left: s.offsetLeft - (car.clientWidth - s.offsetWidth) / 2, behavior: 'smooth'}); };
+  $$('#sdots i').forEach(d => d.addEventListener('click', () => go(d.dataset.t)));
+  $$('#scar .sv').forEach(s => s.addEventListener('click', () => { if (s.dataset.t !== tplCur) go(s.dataset.t); }));
+  car.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { car.scrollBy({left: e.deltaY, behavior: 'smooth'}); e.preventDefault(); } }, {passive: false});
+  $('#share').addEventListener('click', shareCard);
+})();
 
 show(0);
 requestAnimationFrame(tick);
