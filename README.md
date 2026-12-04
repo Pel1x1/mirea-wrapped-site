@@ -16,7 +16,7 @@ Production-сборка: `npm run build`. По умолчанию frontend об�
 
 Backend запускается контейнерами из `backend/compose.yml`. Разрешённые адреса frontend задаются через `ALLOWED_ORIGINS`; для production это `https://mireastats.vercel.app`.
 
-Идея: [NikomuYes](https://github.com/NikomuYes).
+Исходный проект: [leo-need-more-coffee/mirea-wrapped](https://github.com/leo-need-more-coffee/mirea-wrapped). React-версия и серверная часть: [Pel1x1/mirea-wrapped-site](https://github.com/Pel1x1/mirea-wrapped-site).
 
 ## Как запустить
 

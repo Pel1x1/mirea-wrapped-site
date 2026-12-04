@@ -26,7 +26,14 @@ function Intro({ onStart, onDemo }) {
       <div className="orbit-card card-a"><small>ПОСЕЩАЕМОСТЬ</small><strong>81%</strong><i>↑ это сильно</i></div>
       <div className="orbit-card card-b"><small>ПАР ЗА ГОД</small><strong>286</strong><i>каждую посчитали</i></div>
     </section>
-    <footer>Работает с данными Пульса РТУ МИРЭА. Проект не связан с университетом.</footer>
+    <footer>
+      <p>Работает с данными Пульса РТУ МИРЭА. Проект не связан с университетом.</p>
+      <nav className="credits" aria-label="Репозитории проекта">
+        <a href="https://github.com/Pel1x1/mirea-wrapped-site" target="_blank" rel="noreferrer">GitHub проекта · Pel1x1</a>
+        <span>·</span>
+        <a href="https://github.com/leo-need-more-coffee/mirea-wrapped" target="_blank" rel="noreferrer">Оригинал · leo-need-more-coffee</a>
+      </nav>
+    </footer>
   </Shell>
 }
 
