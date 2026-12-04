@@ -1,0 +1,8 @@
+Шрифты в этой папке распространяются по лицензии SIL Open Font License, Version 1.1
+(https://openfontlicense.org/open-font-license-official-text/):
+
+- Unbounded — Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
+- Manrope — Copyright 2018 The Manrope Project Authors (https://github.com/sharanda/manrope)
+- JetBrains Mono — Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+
+Файлы — подмножества (кириллица и латиница) в формате woff2, взяты из Google Fonts.
