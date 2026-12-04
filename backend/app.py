@@ -65,12 +65,20 @@ class PulseFlow:
                 self.password = ''; return {'done': True, 'cookie': self.cookie()}
             context = kc_context(self.page)
             action, data = None, []
-            if context and context['action']:
+            # The final callback form takes precedence over incidental kcContext
+            # strings in Keycloak's bundled scripts.
+            forms = parse(self.page).forms
+            callback = next((f for f in forms if urllib.parse.urlsplit(urllib.parse.urljoin(self.url, f['action'])).hostname == 'pulse.mirea.ru'), None)
+            if callback:
+                action = urllib.parse.urljoin(self.url, callback['action'])
+                data = [(name, value) for name, value, _, _ in callback['inputs'] if name]
+            elif context and context['action']:
                 page_id = context['page'].lower(); message = context['msg'] or ''
                 expired = any(x in message.lower() for x in ('начните снова', 'истек', 'истёк', 'timed out', 'expired'))
                 if expired and self.restarts < 1:
                     self.restarts += 1; self.sent_password = self.sent_code = 0; self._open(LOGIN_URL); continue
-                if 'max' in page_id or 'max-account' in self.url or 'МАКС' in message or ('max-account-config' in context['raw'][:20000] and 'skip' in context['raw']):
+                execution = urllib.parse.parse_qs(urllib.parse.urlsplit(self.url).query).get('execution', [''])[0]
+                if page_id.startswith('max') or execution == 'max-account-config':
                     action, data = context['action'], [('skip', 'skip')]
                 elif any(x in page_id for x in ('code', 'otp', 'email')) or 'код' in message.lower():
                     if code is None:
@@ -219,9 +227,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def wrapped(self, data):
         token = str(data.get('authToken', ''))
-        with LOCK: auth = AUTHS.pop(token, None)
+        with LOCK: auth = AUTHS.get(token)
         if not auth: raise ApiError('Сессия истекла. Войди ещё раз.', 410)
-        self.reply(build_wrapped(auth['cookie'], data))
+        result = build_wrapped(auth['cookie'], data)
+        with LOCK: AUTHS.pop(token, None)
+        self.reply(result)
 
     def logout(self, data):
         token = str(data.get('token', ''))

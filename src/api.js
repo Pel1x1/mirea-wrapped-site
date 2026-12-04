@@ -2,7 +2,7 @@ const API_URL = (import.meta.env.VITE_API_URL || 'https://se.pixel-cloud.site/mi
 
 async function request(path, body) {
   const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 45_000)
+  const timeout = setTimeout(() => controller.abort(), path === '/wrapped' ? 190_000 : 45_000)
   let response
   try {
     response = await fetch(`${API_URL}${path}`, {
