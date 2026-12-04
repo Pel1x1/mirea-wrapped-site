@@ -4,7 +4,7 @@
 Собирает data.js для index.html: посещаемость по каждой паре, оценки, пересдачи.
 Нужны только Python 3.8+ и кука от Пульса (как её достать, см. README.md).
 
-    python3 gen.py --cookie cookie.txt --student <id студента> --out site --group ИКБО-00-00
+    python3 gen.py --cookie cookie.txt --out site
 
 Ничего не отправляет, кроме запросов к pulse.mirea.ru с вашей кукой.
 """
@@ -12,11 +12,11 @@ import argparse, collections, datetime as dt, json, os, shutil, sys, time, urlli
 
 ap = argparse.ArgumentParser(description='Итоги года по Пульсу РТУ МИРЭА')
 ap.add_argument('--cookie', required=True, help='файл со значением куки Pulse.Auth.Cookie (можно с префиксом "Pulse.Auth.Cookie=")')
-ap.add_argument('--student', required=True, help='id студента из адреса /services/merged-disciplines/<id>/...')
+ap.add_argument('--student', help='id студента (по умолчанию определяется сам)')
 ap.add_argument('--out', default='site', help='папка сайта (туда же положите index.html и fonts/)')
 _t = dt.date.today()
 ap.add_argument('--year', type=int, default=_t.year if _t.month >= 7 else _t.year - 1, help='календарный год итогов (по умолчанию текущий, а до июля прошлый)')
-ap.add_argument('--group', default='', help='группа для плашки, например ИКБО-00-00 (необязательно)')
+ap.add_argument('--group', help='группа для плашки (по умолчанию из Пульса; пустая строка — без группы)')
 ap.add_argument('--gender', choices=['m', 'f'], default='m', help='род в текстах: m — «пришёл», f — «пришла»')
 ap.add_argument('--music', help='папка с mp3 (до 5 штук, «Исполнитель - Название.mp3», рядом можно .jpg с тем же именем)')
 ap.add_argument('--skip', action='append', default=[], help='не считать дисциплину (можно несколько раз), например "Военная кафедра"')
@@ -25,7 +25,7 @@ A = ap.parse_args()
 COOKIE = open(A.cookie).read().strip()
 if not COOKIE.startswith('Pulse.Auth.Cookie='):
     COOKIE = 'Pulse.Auth.Cookie=' + COOKIE
-STUDENT, OUT, YEAR = A.student.strip(), A.out, A.year
+OUT, YEAR = A.out, A.year
 os.makedirs(OUT, exist_ok=True)
 API = 'https://pulse.mirea.ru/'
 MSK = dt.timezone(dt.timedelta(hours=3))
@@ -83,6 +83,21 @@ def call(method, body):
         return None
     return raw[5:5 + int.from_bytes(raw[1:5], 'big')]
 
+
+# кто я: id человека из GetMeInfo, по нему студенческие записи (берём активную)
+STUDENT, GROUP = (A.student or '').strip(), A.group
+if not STUDENT or GROUP is None:
+    me = call('rtu_tc.rtu_attend.app.UserService/GetMeInfo', b'')
+    hid = s(g1(me, 1, 1, 1, default=b'')) if me else ''
+    st = call('rtu_tc.student.api.StudentService/GetStudentsOfHuman', strf(1, hid)) if hid else None
+    recs = [(s(g1(r, 1, 2, default=b'')), s(g1(r, 2, 2, default=b'')), s(g1(r, 3, 2, default=b''))) for r in g(st, 1)] if st else []
+    if not recs and not STUDENT:
+        sys.exit('Пульс не отдал данные о студенте: кука протухла или это не студенческий аккаунт.')
+    if recs:
+        rec = next((r for r in recs if r[2] == 'активный'), recs[-1])
+        if not STUDENT: STUDENT = rec[0]
+        if GROUP is None: GROUP = rec[1]
+GROUP = GROUP or ''
 
 print('учебный план…')
 terms = call('rtu_tc.student.api.StudentService/GetStudentTermPlansWithDisciplines', strf(1, STUDENT))
@@ -237,7 +252,7 @@ if A.music and os.path.isdir(A.music):
         clips[f't{i}'] = {'src': f'clips/t{i}.mp3', 'title': title, 'artist': artist, 'cover': cover}
 
 W = {
-    'year': YEAR, 'generated': dt.datetime.now(MSK).strftime('%d.%m.%Y %H:%M'), 'group': A.group, 'gender': A.gender,
+    'year': YEAR, 'generated': dt.datetime.now(MSK).strftime('%d.%m.%Y %H:%M'), 'group': GROUP, 'gender': A.gender,
     'year_att': Yr, 'hours_present': round(sum(l[1] - l[0] for l in pres) / 3600, 1),
     'hours_absent': round(sum(l[1] - l[0] for l in yr if l[2] != 'p') / 3600),
     'months': months, 'slots': [[k, *v] for k, v in slots.items()], 'wdays': [[k, *v] for k, v in wdays.items()],
