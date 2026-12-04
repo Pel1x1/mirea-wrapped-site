@@ -41,11 +41,20 @@ class PulseFlow:
         self._open(LOGIN_URL)
 
     def _open(self, request):
-        try:
-            response = self.opener.open(request, timeout=30)
-            self.url, self.page = response.geturl(), response.read().decode('utf-8', 'replace')
-        except Exception as exc:
-            raise ApiError('Не удалось подключиться к SSO МИРЭА. Попробуй чуть позже.', 502) from exc
+        target = request.full_url if isinstance(request, urllib.request.Request) else str(request)
+        host = urllib.parse.urlsplit(target).hostname or 'unknown'
+        last_error = None
+        for attempt in range(2):
+            started = time.time()
+            try:
+                response = self.opener.open(request, timeout=18)
+                self.url, self.page = response.geturl(), response.read().decode('utf-8', 'replace')
+                print(f'SSO ok host={host} attempt={attempt + 1} elapsed={time.time() - started:.2f}', flush=True)
+                return
+            except Exception as exc:
+                last_error = exc
+                print(f'SSO fail host={host} attempt={attempt + 1} type={type(exc).__name__} elapsed={time.time() - started:.2f}', flush=True)
+        raise ApiError('Не удалось подключиться к SSO МИРЭА. Попробуй ещё раз.', 502) from last_error
 
     def cookie(self):
         return next((c.value for c in self.jar if c.name == 'Pulse.Auth.Cookie'), None)

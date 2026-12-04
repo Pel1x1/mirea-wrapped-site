@@ -28,9 +28,15 @@ class Proxy(socketserver.BaseRequestHandler):
             return self.request.sendall(b'HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n')
         if method != 'CONNECT' or host not in HOSTS or port != 443:
             return self.request.sendall(b'HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n')
-        try:
-            upstream = socket.create_connection((host, port), timeout=12)
-        except OSError:
+        upstream = None
+        for _ in range(2):
+            try:
+                upstream = socket.create_connection((host, port), timeout=8)
+                break
+            except OSError:
+                continue
+        if upstream is None:
+            print(f'upstream failed host={host}', flush=True)
             return self.request.sendall(b'HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n')
         self.request.sendall(b'HTTP/1.1 200 Connection Established\r\n\r\n')
         self.request.setblocking(False); upstream.setblocking(False)
