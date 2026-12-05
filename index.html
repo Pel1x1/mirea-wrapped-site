@@ -313,7 +313,7 @@ const PNAME = PERSONA[0] + ' ' + PERSONA[1];
 add({theme: 'lime', dur: 0, clip: null, cls: 'center', html: `
   <div class="marq" style="top:9%"><span>${(W.year + ' · пульс · пары · ').repeat(8)}</span></div>
   <div class="marq rev" style="bottom:12%"><span>${('РТУ МИРЭА · ' + (W.group ? esc(W.group) + ' · ' : '')).repeat(6)}</span></div>
-  <div class="kicker a" style="--d:100ms">пульс РТУ МИРЭА представляет</div>
+  <div class="kicker a" style="--d:100ms">итоги года · по данным пульса</div>
   <h1 class="a blur" style="--d:250ms;font-size:clamp(46px,60px,80px)">Твой<br><span class="ac">${W.year}</span><br>в универе</h1>
   <p class="a mut" style="--d:700ms;margin-top:18px;max-width:300px">Мы посчитали каждую пару. Каждую. Сядь поудобнее${yp < 50 ? ', если ещё не сидишь дома' : ''}.</p>
   <div class="a pop" style="--d:1000ms"><button class="btn pulse" id="go">▶ Погнали</button></div>
@@ -834,7 +834,7 @@ function drawCard(tpl, form) {
   };
   const sheet = (X, Y_, W_, H_, col) => { x.save(); x.shadowColor = 'rgba(40,30,20,.28)'; x.shadowBlur = 40; x.shadowOffsetY = 14; x.fillStyle = col; x.fillRect(X, Y_, W_, H_); x.restore(); };
   const desk = col => { x.fillStyle = col; x.fillRect(0, 0, w, h); };
-  const fineprint = (col, y) => { x.globalAlpha = .55; T(`универ wrapped · пульс РТУ МИРЭА · ${W.generated.split(' ')[0]}`, w / 2, y, 900, 500, 22, 'm', col, 'center'); x.globalAlpha = 1; };
+  const fineprint = (col, y) => { x.globalAlpha = .55; T(`универ wrapped · по данным пульса · ${W.generated.split(' ')[0]}`, w / 2, y, 900, 500, 22, 'm', col, 'center'); x.globalAlpha = 1; };
   const rnd = (() => { let s = Y.present * 7919 + Y.total * 104729 + W.year; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   const persona = `${PERSONA[0]} ${PERSONA[1].toLowerCase()}`;
   const sbTop = (W.subjects_all || []).filter(s => s[3] >= 10).sort((a, b) => b[2] / b[3] - a[2] / a[3])[0];
@@ -870,7 +870,7 @@ function drawCard(tpl, form) {
     big(80, 'пар посещено', `${Y.present}/${Y.total}`, fg);
     big(560, closed.length && late.length > closed.length / 2 ? 'оценок вне сессии' : yp < 50 ? 'часов прогула' : 'часов на парах',
         closed.length && late.length > closed.length / 2 ? `${late.length}/${closed.length}` : fmt(yp < 50 ? skipH : W.hours_present), fg);
-    x.globalAlpha = .5; T(`универ wrapped · пульс РТУ МИРЭА`, 80, h - ((S || A5) ? 70 : 44), 700, 500, 24, 'm', fg); T(W.generated.split(' ')[0], w - 80, h - ((S || A5) ? 70 : 44), 300, 500, 24, 'm', fg, 'right'); x.globalAlpha = 1;
+    x.globalAlpha = .5; T(`универ wrapped · по данным пульса`, 80, h - ((S || A5) ? 70 : 44), 700, 500, 24, 'm', fg); T(W.generated.split(' ')[0], w - 80, h - ((S || A5) ? 70 : 44), 300, 500, 24, 'm', fg, 'right'); x.globalAlpha = 1;
   }
 
   /* ---------------- чек ---------------- */
