@@ -17,6 +17,7 @@ Production-сборка: `npm run build`. По умолчанию frontend об�
 Backend запускается контейнерами из `backend/compose.yml`. Разрешённые адреса frontend задаются через `ALLOWED_ORIGINS`; для production это `https://mireastats.vercel.app`.
 
 Исходный проект: [leo-need-more-coffee/mirea-wrapped](https://github.com/leo-need-more-coffee/mirea-wrapped). React-версия и серверная часть: [Pel1x1/mirea-wrapped-site](https://github.com/Pel1x1/mirea-wrapped-site).
+Оригинальный шаблон в `legacy/index.html` обновлён из upstream: итоговые картинки А5 «Итоги», «Чек» и «Справка». Этот шаблон используется при запуске Python-скрипта. Идея: [NikomuYes](https://github.com/NikomuYes).
 
 ## Как запустить
 

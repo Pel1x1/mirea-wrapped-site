@@ -30,7 +30,7 @@ function makeSlides(data) {
   const held = female ? 'провела' : 'провёл'
   const gradeRows = (data.results || []).filter((r) => r.grade).slice(-5).reverse()
   const slides = [
-    { theme: 'lime', kicker: 'ПУЛЬС РТУ МИРЭА ПРЕДСТАВЛЯЕТ', body: <><h1>ТВОЙ<br /><em>{data.year}</em><br />В УНИВЕРЕ</h1><p>Мы посчитали каждую пару. Каждую.</p>{data.group && <span className="sticker">{data.group}</span>}</> },
+    { theme: 'lime', kicker: 'ТВОИ ИТОГИ ПО ДАННЫМ ПУЛЬСА', body: <><h1>ТВОЙ<br /><em>{data.year}</em><br />В УНИВЕРЕ</h1><p>Мы посчитали каждую пару. Каждую.</p>{data.group && <span className="sticker">{data.group}</span>}</> },
     { theme: 'black', kicker: 'ГЛАВА 1 · ПОСЕЩАЕМОСТЬ', body: <><h2>В расписании стояло</h2><div className="mega">{y.total}</div><h2>{plural(y.total, 'пара', 'пары', 'пар')}</h2><p>Ты {came} на <mark>{y.present}</mark>. Это {value}%.</p></> },
     { theme: value >= 60 ? 'mint' : 'red', kicker: 'ТВОЙ ПРОЦЕНТ', body: <><div className="ring" style={{ '--p': `${value * 3.6}deg` }}><b>{value}%</b></div><h2>{value >= 80 ? 'Очень уверенно' : value >= 50 ? 'Золотая середина' : 'Было пространство для манёвра'}</h2><p>{data.hours_present} {plural(data.hours_present, 'час', 'часа', 'часов')} ты {held} на парах.</p></> },
   ]

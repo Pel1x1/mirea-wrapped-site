@@ -4,6 +4,9 @@ import http.cookiejar
 import json
 import os
 import secrets
+import sqlite3
+import hashlib
+import uuid
 import subprocess
 import sys
 import threading
@@ -22,6 +25,22 @@ ORIGINS = {x.strip() for x in os.environ.get('ALLOWED_ORIGINS', 'http://localhos
 FLOW_TTL, AUTH_TTL = 10 * 60, 15 * 60
 LOCK = threading.Lock()
 FLOWS, AUTHS, STARTS = {}, {}, {}
+STATS_DB = os.environ.get('STATS_DB', '/tmp/mirea-wrapped-stats.sqlite3')
+
+
+def visitor_count(visitor_id=None):
+    digest = None
+    if visitor_id is not None:
+        try:
+            digest = hashlib.sha256(uuid.UUID(str(visitor_id)).bytes).hexdigest()
+        except ValueError:
+            raise ApiError('Некорректный идентификатор посетителя.')
+    with sqlite3.connect(STATS_DB, timeout=10) as db:
+        db.execute('CREATE TABLE IF NOT EXISTS visitors (id TEXT PRIMARY KEY)')
+        if digest:
+            db.execute('INSERT OR IGNORE INTO visitors (id) VALUES (?)', (digest,))
+        count = db.execute('SELECT COUNT(*) FROM visitors').fetchone()[0]
+    return {'visitors': count}
 
 
 class ApiError(Exception):
@@ -183,6 +202,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == '/api/health': return self.reply({'ok': True, 'service': 'mirea-wrapped'})
+        if self.path == '/api/stats': return self.reply(visitor_count())
         self.reply({'error': 'Not found'}, 404)
 
     def do_POST(self):
@@ -190,6 +210,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get('Origin') and not self.origin(): return self.reply({'error': 'Этот сайт не разрешён в настройках API.'}, 403)
         try:
             data = self.body()
+            if self.path == '/api/stats/visit':
+                if not self.origin(): raise ApiError('Origin is not allowed', 403)
+                return self.reply(visitor_count(data.get('visitorId', '')))
             if self.path == '/api/auth/start': return self.start(data)
             if self.path == '/api/auth/code': return self.code(data)
             if self.path == '/api/wrapped': return self.wrapped(data)

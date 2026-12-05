@@ -11,10 +11,13 @@ services:
     environment:
       PORT: '8080'
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+      STATS_DB: /data/stats.sqlite3
       HTTPS_PROXY: http://109.120.139.17:18081
       https_proxy: http://109.120.139.17:18081
     ports:
       - '127.0.0.1:18080:8080'
+    volumes:
+      - stats:/data
     networks: [wrapped]
     mem_limit: 256m
     cpus: 1.0
@@ -43,3 +46,6 @@ services:
 networks:
   wrapped:
     name: mirea-wrapped
+volumes:
+  stats:
+    name: mirea-wrapped-stats

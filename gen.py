@@ -277,6 +277,7 @@ W = {
     'present_days': len(pdays), 'study_days': len(alldays), 'full_days': len(full_days),
     'subjects': subjects, 'subjects_all': subjects_all, 'sems': sems, 'spring': spring, 'autumn': autumn,
     'results': sorted(res_y, key=lambda r: r['date']), 'debts': debts, 'retakes': retakes,
+    'marks_y': {m: ''.join(l[2] for l in yr if loc(l[0]).month == m) for m in range(1, 13) if any(loc(l[0]).month == m for l in yr)},
     'all_time': summ(past), 'exams': exams, 'exam_latest': latest, 'clips': clips,
 }
 if A.json_stdout:
@@ -285,7 +286,7 @@ else:
     open(os.path.join(OUT, 'data.js'), 'w', encoding='utf-8').write('window.W=' + json.dumps(W, ensure_ascii=False) + ';\n')
     here = os.path.dirname(os.path.abspath(__file__))
     for f in ('index.html',):
-        if os.path.abspath(OUT) != here: shutil.copy(os.path.join(here, f), os.path.join(OUT, f))
+        if os.path.abspath(OUT) != here: shutil.copy(os.path.join(here, 'legacy', f), os.path.join(OUT, f))
     if os.path.abspath(OUT) != here:
         shutil.copytree(os.path.join(here, 'fonts'), os.path.join(OUT, 'fonts'), dirs_exist_ok=True)
     print(f'готово: {OUT}/  ·  {YEAR}: {Yr["present"]} из {Yr["total"]} пар  ·  за всё время: {W["all_time"]["present"]} из {W["all_time"]["total"]}')

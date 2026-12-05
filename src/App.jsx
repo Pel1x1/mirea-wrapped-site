@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { pulseApi } from './api'
 import { demoData } from './demoData'
 import Story from './Story'
+import VisitorCounter from './VisitorCounter'
 
 const currentYear = new Date().getMonth() >= 6 ? new Date().getFullYear() : new Date().getFullYear() - 1
 
@@ -10,7 +11,7 @@ function Mark() {
 }
 
 function Shell({ children }) {
-  return <main className="shell"><div className="ambient one" /><div className="ambient two" /><header><Mark /><span className="unofficial">неофициальный проект</span></header>{children}</main>
+  return <main className="shell"><VisitorCounter /><div className="ambient one" /><div className="ambient two" /><header><Mark /><span className="unofficial">неофициальный проект</span></header>{children}</main>
 }
 
 function Intro({ onStart, onDemo }) {

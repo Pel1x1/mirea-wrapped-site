@@ -24,6 +24,7 @@ async function request(path, body) {
 }
 
 export const pulseApi = {
+  visit: (visitorId) => request('/stats/visit', { visitorId }),
   start: (credentials) => request('/auth/start', credentials),
   code: (flowId, code) => request('/auth/code', { flowId, code }),
   wrapped: (authToken, settings) => request('/wrapped', { authToken, ...settings }),

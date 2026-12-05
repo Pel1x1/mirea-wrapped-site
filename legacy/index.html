@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0b0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>универ · итоги</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%23c6ff3d%22/></svg>">
+<style>
+:root{
+  --bg:#0b0b0f;--fg:#f4f1ea;--ac:#c6ff3d;--ac2:#ff4fd8;--mut:rgba(244,241,234,.6);
+  --disp:'Unbounded',system-ui,'Noto Sans Symbols 2','DejaVu Sans',sans-serif;--body:'Manrope',system-ui,'Noto Sans Symbols 2','DejaVu Sans',sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.9,.1,1);--spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#050507;color:var(--fg);font-family:var(--body);overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased}
+body{position:fixed;inset:0}
+#outer{position:fixed;inset:0;background:var(--bg);transition:background 1s var(--ease);filter:saturate(1.1)}
+#outer::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#stage{position:absolute;left:50%;top:50%;width:var(--w,412px);height:var(--h,860px);transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:50% 50%;border-radius:var(--rad,0);
+  background:var(--bg);overflow:hidden;transition:background .9s var(--ease),color .9s var(--ease);color:var(--fg);
+  box-shadow:0 30px 120px rgba(0,0,0,.6)}
+
+/* фон: топографические кольца (#bgc), см. bgLoop */
+#bgc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
+h1,.h1,.mega,.big,.persona{font-style:italic}
+
+/* верх: полоски прогресса */
+#bars{position:absolute;top:0;left:0;right:0;display:flex;gap:4px;padding:calc(10px + env(safe-area-inset-top)) 12px 0;z-index:40}
+#bars i{flex:1;height:3px;border-radius:3px;background:color-mix(in srgb,var(--fg) 25%,transparent);overflow:hidden}
+#bars i b{display:block;height:100%;width:0;background:var(--fg)}
+#top{position:absolute;top:calc(22px + env(safe-area-inset-top));left:14px;right:10px;display:flex;align-items:center;gap:8px;z-index:40;
+  font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+#top .sp{flex:1}
+#top button{background:none;border:0;color:inherit;font:inherit;padding:8px;cursor:pointer;opacity:.9}
+#top svg{width:20px;height:20px;display:block}
+#now{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:14px;right:14px;z-index:40;display:flex;align-items:center;gap:10px;
+  font:600 12px/1.2 var(--body);opacity:0;transform:translateY(10px);transition:.6s var(--ease)}
+#now.on{opacity:.85;transform:none}
+#now img{width:30px;height:30px;border-radius:6px;object-fit:cover}
+#now .eq{display:flex;gap:2px;align-items:flex-end;height:14px}
+#now .eq s{width:3px;background:var(--fg);animation:eq .8s ease-in-out infinite alternate}
+#now .eq s:nth-child(2){animation-delay:-.3s}#now .eq s:nth-child(3){animation-delay:-.55s}
+#now.paused .eq s{animation-play-state:paused}
+@keyframes eq{from{height:20%}to{height:100%}}
+#now small{display:block;opacity:.6;font-weight:400}
+/* слайды */
+.slide{position:absolute;inset:0;padding:calc(70px + env(safe-area-inset-top)) 26px calc(64px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;justify-content:center;visibility:hidden;z-index:10}
+.slide.on{visibility:visible}
+.slide.out{visibility:visible;animation:slideOut .5s var(--ease) forwards}
+@keyframes slideOut{to{opacity:0;transform:scale(.94);filter:blur(8px)}}
+#tap{position:absolute;inset:0;z-index:30;display:flex}
+#tap div{flex:1}#tap div:last-child{flex:2.2}
+.kicker{font:500 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--ac);margin-bottom:14px}
+h1,.h1{font:900 clamp(40px,51.5px,64px)/.92 var(--disp);letter-spacing:-.035em;text-transform:uppercase}
+h2,.h2{font:700 clamp(26px,31.3px,38px)/1.02 var(--disp);letter-spacing:-.03em}
+.mega{font:900 clamp(78px,111.2px,150px)/.85 var(--disp);letter-spacing:-.06em;color:var(--ac);font-variant-numeric:tabular-nums}
+.big{font:900 clamp(54px,70.0px,92px)/.9 var(--disp);letter-spacing:-.05em;color:var(--ac);font-variant-numeric:tabular-nums}
+p,.p{font:600 clamp(16px,19.0px,20px)/1.35 var(--body)}
+.mut{color:var(--mut)}
+.small{font:500 13px/1.4 var(--body);color:var(--mut)}
+.mono{font-family:var(--mono)}
+.ac{color:var(--ac)}.ac2{color:var(--ac2)}
+.gap>*+*{margin-top:16px}
+.hl{background:var(--ac);color:var(--bg);padding:0 .18em;border-radius:.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* анимации появления: класс .a + вариант, задержка в --d */
+.a{opacity:0}
+.on .a{animation:var(--an,up) .9s var(--ease) var(--d,0ms) both}
+.on .a.pop{--an:pop}.on .a.blur{--an:blurin}.on .a.wipe{--an:wipe}.on .a.left{--an:left}.on .a.drop{--an:drop}.on .a.zoom{--an:zoom}
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes left{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.3) rotate(-8deg)}60%{opacity:1;transform:scale(1.08) rotate(2deg)}100%{opacity:1;transform:none}}
+@keyframes blurin{from{opacity:0;filter:blur(20px);transform:scale(1.2)}to{opacity:1;filter:none;transform:none}}
+@keyframes wipe{from{opacity:1;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes drop{0%{opacity:0;transform:translateY(-120vh) rotate(var(--r,10deg))}70%{opacity:1;transform:translateY(8px) rotate(calc(var(--r,10deg)*-.3))}100%{opacity:1;transform:rotate(var(--r2,0deg))}}
+@keyframes zoom{from{opacity:0;transform:scale(2.4)}to{opacity:1;transform:none}}
+/* бегущая строка */
+.marq{position:absolute;left:-10%;right:-10%;white-space:nowrap;font:900 90px/1 var(--disp);text-transform:uppercase;letter-spacing:-.04em;
+  color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--fg) 22%,transparent);pointer-events:none;transform:rotate(-8deg)}
+.marq span{display:inline-block;animation:marq 22s linear infinite;padding-right:40px}
+.marq.rev span{animation-direction:reverse}
+@keyframes marq{to{transform:translateX(-50%)}}
+/* пилюли сервисов */
+.cloud{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.pill{font:600 12px/1 var(--mono);padding:7px 10px;border-radius:99px;border:1.5px solid color-mix(in srgb,var(--fg) 40%,transparent);background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.pill.f{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+/* обложки, списки */
+.cover{width:100%;aspect-ratio:1;border-radius:14px;object-fit:cover;box-shadow:0 25px 60px rgba(0,0,0,.45);background:#222}
+.row{display:flex;align-items:center;gap:14px;padding:9px 0}
+.row .n{font:900 26px/1 var(--disp);width:34px;color:var(--ac)}
+.row img{width:56px;height:56px;border-radius:9px;object-fit:cover;flex:none;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font:800 17px/1.15 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t small{font:500 13px/1.3 var(--body);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.row .v{font:500 13px/1 var(--mono);color:var(--mut);text-align:right}
+.bar{height:6px;border-radius:6px;background:color-mix(in srgb,var(--fg) 15%,transparent);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ac);border-radius:6px}
+.on .bar i{transition:width 1.4s var(--ease) var(--d,0ms);width:var(--w)}
+/* винил */
+.vinyl{position:relative;width:62%;max-width:270px;aspect-ratio:1;margin:0 0 30px 4%}
+.vinyl .rec{position:absolute;inset:2%;transition:transform 1.6s var(--ease) .6s}
+.on .vinyl .rec{transform:translateX(62%)}
+.vinyl .disc{position:absolute;inset:0;border-radius:50%;
+  background:repeating-radial-gradient(circle,#111 0 2px,#1b1b1b 2px 4px);box-shadow:0 30px 70px rgba(0,0,0,.6);animation:spin 3.2s linear infinite}
+.vinyl .disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent,rgba(255,255,255,.12),transparent 30%,transparent 50%,rgba(255,255,255,.08),transparent 80%)}
+.vinyl img{position:absolute;inset:31%;width:38%;height:38%;border-radius:50%;object-fit:cover;animation:spin 3.2s linear infinite}
+.vinyl .sleeve{position:absolute;inset:0;border-radius:12px;object-fit:cover;width:100%;height:100%;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.vinyl .sleeve{transform:rotate(-4deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* раскрытие артиста */
+.reveal{position:relative;width:78%;max-width:330px;margin:0 auto}
+.reveal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 0 0 6px var(--ac),0 30px 90px rgba(0,0,0,.55)}
+.on .reveal img{animation:rev 2.4s var(--ease) both}
+@keyframes rev{0%{filter:blur(30px) brightness(.2);transform:scale(.5)}45%{filter:blur(30px) brightness(.3);transform:scale(.9)}100%{filter:none;transform:none}}
+.reveal .ring{position:absolute;inset:-14%;border-radius:50%;border:2px dashed color-mix(in srgb,var(--fg) 35%,transparent);animation:spin 30s linear infinite}
+/* часы */
+.clock{width:88%;max-width:360px;margin:6px auto 0;display:block;overflow:visible}
+.clock path.s{fill:var(--ac);transform-origin:180px 180px;transform:scale(0);transition:transform .9s var(--spring)}
+.on .clock path.s{transform:scale(1)}
+.clock text{font:500 11px var(--mono);fill:var(--mut);text-anchor:middle;dominant-baseline:middle}
+/* звёзды */
+.stars{display:flex;align-items:flex-end;gap:8px;height:200px;margin-top:22px}
+.stars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.stars .col{width:100%;border-radius:8px 8px 3px 3px;background:var(--ac);height:0;transition:height 1.5s var(--ease) var(--d)}
+.on .stars .col{height:var(--h)}
+.stars .col.bad{background:var(--ac2)}
+.stars b{font:700 13px var(--mono);margin-bottom:6px}
+.stars small{font:600 12px var(--body);margin-top:8px;color:var(--mut);white-space:nowrap}
+/* битва */
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;margin:22px 0}
+.vs .side{text-align:center}
+.vs .side .big{font-size:clamp(40px,49.4px,62px)}
+.vs .x{font:900 22px var(--disp);opacity:.5;padding-bottom:18px}
+.trash{position:relative;height:120px;overflow:hidden;margin-top:8px}
+.trash span{position:absolute;top:-30px;font:600 11px var(--mono);padding:5px 8px;border-radius:6px;background:var(--fg);color:var(--bg);white-space:nowrap;opacity:0}
+.on .trash span{animation:fall 2.8s ease-in var(--d) infinite}
+@keyframes fall{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(160px) rotate(var(--r))}}
+/* цитаты */
+.quote{position:relative;padding:16px 18px 16px;border-radius:16px;background:color-mix(in srgb,var(--fg) 9%,transparent);border:1px solid color-mix(in srgb,var(--fg) 14%,transparent);backdrop-filter:blur(8px)}
+.quote q{display:block;font:600 16px/1.35 var(--body)}
+.quote q::before{content:"«"}.quote q::after{content:"»"}
+.quote small{display:block;margin-top:8px;font:500 12px var(--mono);color:var(--ac)}
+/* фото */
+.wall{position:absolute;inset:0;overflow:hidden;opacity:.9}
+.wall .col{position:absolute;top:0;width:36%;display:flex;flex-direction:column;gap:8px;animation:wall 40s linear infinite}
+.wall .col:nth-child(2){left:32%;animation-duration:52s;animation-direction:reverse;top:-50%}
+.wall .col:nth-child(3){left:64%;animation-duration:46s}
+.wall img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px}
+@keyframes wall{to{transform:translateY(-50%)}}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 85%,transparent),color-mix(in srgb,var(--bg) 30%,transparent) 45%,color-mix(in srgb,var(--bg) 96%,transparent) 75%)}
+.months{display:flex;gap:4px;align-items:flex-end;height:90px;margin-top:18px}
+.months div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.months i{display:block;width:100%;border-radius:4px;background:var(--ac);height:0;transition:height 1.2s var(--ease) var(--d)}
+.on .months i{height:var(--h)}
+.months small{font:500 9px var(--mono);color:var(--mut);margin-top:4px}
+/* таймлайн */
+.tl{position:relative;margin-top:16px;padding-left:20px;border-left:2px solid color-mix(in srgb,var(--fg) 25%,transparent)}
+.tl div{position:relative;padding:5px 0}
+.tl div::before{content:"";position:absolute;left:-26px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--ac)}
+.tl b{font:500 12px var(--mono);color:var(--ac);margin-right:8px}
+.tl span{font:600 14px/1.3 var(--body)}
+.tlwrap{height:62%;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 8%,#000 85%,transparent);mask-image:linear-gradient(180deg,transparent,#000 8%,#000 85%,transparent)}
+.on .tlwrap .tl{animation:tlscroll 9s cubic-bezier(.5,0,.5,1) 1.2s both}
+@keyframes tlscroll{to{transform:translateY(calc(-100% + 300px))}}
+/* туннели */
+.tunnels{position:relative;height:160px;margin:10px 0 20px}
+.tunnels i{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--ac) 30%,var(--ac) 70%,transparent);opacity:.25}
+.tunnels i::after{content:"";position:absolute;top:-3px;width:40px;height:8px;border-radius:8px;background:var(--fg);box-shadow:0 0 14px var(--ac);animation:pkt var(--t) linear var(--d) infinite}
+.tunnels i.bad::after{background:var(--ac2);box-shadow:0 0 14px var(--ac2);animation-name:pktbad}
+@keyframes pkt{from{left:-10%}to{left:105%}}
+@keyframes pktbad{0%{left:-10%;opacity:1}40%{left:40%;opacity:1}45%{opacity:0}60%{left:60%;opacity:0}65%{opacity:1}100%{left:105%}}
+/* лампа */
+.bulb{width:46%;max-width:200px;margin:0 auto 20px;display:block;filter:drop-shadow(0 0 0 var(--ac))}
+.on .bulb{animation:flicker 4s steps(1) infinite}
+@keyframes flicker{0%,100%{opacity:.25;filter:none}8%{opacity:1;filter:drop-shadow(0 0 40px var(--ac))}10%{opacity:.25;filter:none}12%{opacity:1;filter:drop-shadow(0 0 40px var(--ac))}14%{opacity:.25;filter:none}55%{opacity:.25}57%{opacity:.8;filter:drop-shadow(0 0 25px var(--ac))}58%{opacity:.25;filter:none}}
+/* стикеры на обложке */
+.sticker{position:absolute;font:700 12px/1 var(--mono);text-transform:uppercase;padding:9px 12px;border-radius:99px;background:var(--ac);color:var(--bg);white-space:nowrap}
+.sticker.s2{background:var(--ac2)}
+.sticker.s3{background:var(--fg)}
+.btn{display:inline-flex;align-items:center;gap:10px;margin-top:30px;padding:17px 26px;border-radius:99px;border:0;background:var(--fg);color:var(--bg);
+  font:800 17px var(--body);cursor:pointer;position:relative;z-index:35;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.btn.ghost{background:transparent;color:var(--fg);border:1.5px solid var(--fg)}
+.on .btn.pulse{animation:pulse 2s ease-in-out infinite 1.6s}
+@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 0 14px color-mix(in srgb,var(--fg) 12%,transparent)}}
+/* итоговая карточка */
+.card{position:relative;border-radius:22px;padding:22px 20px;background:#c6ff3d;color:#0d0f0a;overflow:hidden;box-shadow:0 30px 80px rgba(198,255,61,.25)}
+.card .h{font:900 22px/1 var(--disp);text-transform:uppercase;letter-spacing:-.03em}
+.card .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px;margin-top:16px}
+.card .grid div small{display:block;font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.08em;opacity:.65;margin-bottom:5px}
+.card .grid div b{display:block;font:800 14px/1.25 var(--body)}
+.card .grid div b.num{font:900 30px/1 var(--disp);letter-spacing:-.04em}
+.card .art{display:flex;gap:8px;align-items:center}
+.card .art img{width:76px;height:76px;border-radius:10px;object-fit:cover}
+.card .foot{margin-top:16px;display:flex;justify-content:space-between;font:500 10px var(--mono);opacity:.7;text-transform:uppercase}
+.persona{font:900 clamp(34px,41.2px,52px)/.95 var(--disp);text-transform:uppercase;letter-spacing:-.04em}
+.trait{display:flex;gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--fg) 15%,transparent)}
+.trait b{font:700 12px var(--mono);color:var(--ac);min-width:28px}
+.trait span{font:600 15px/1.35 var(--body)}
+.hint{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:500 11px var(--mono);opacity:.5;letter-spacing:.1em;text-transform:uppercase}
+.center{text-align:center;align-items:center}
+.paused .slide *,.paused .slide *::before,.paused .slide *::after{animation-play-state:paused!important}
+.abs{position:absolute}
+.ring{position:relative;width:min(300px,72%);aspect-ratio:1;margin:18px auto 8px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14}
+.ring .bg{stroke:color-mix(in srgb,var(--fg) 14%,transparent)}
+.ring .fg{stroke:var(--ac);stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 2s var(--ease) .5s;filter:drop-shadow(0 0 12px var(--ac))}
+.on .ring .fg{stroke-dashoffset:var(--off)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 clamp(60px,78px,96px)/1 var(--disp);font-style:italic;letter-spacing:-.05em;color:var(--ac)}
+.sva{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.sva>div{border-radius:18px;padding:16px 16px 14px;background:color-mix(in srgb,var(--fg) 7%,transparent);border:1px solid color-mix(in srgb,var(--fg) 14%,transparent)}
+.sva small{display:block;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--mut)}
+.sva .big{font-size:clamp(44px,54px,64px);margin:8px 0 6px}
+.sva .bar{height:8px}
+
+.studio{--sph:min(500px,calc(var(--h) - 330px));--spw:calc(var(--sph) * 1080 / 1528);justify-content:flex-start;align-items:center;padding-top:calc(64px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.scar{display:flex;gap:14px;width:calc(100% + 52px);margin:0 -26px;padding:4px 0 10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;position:relative;z-index:35;touch-action:pan-x}
+.scar::-webkit-scrollbar{display:none}
+.scar::before,.scar::after{content:"";flex:0 0 calc(50% - 7px - var(--spw) / 2)}
+.sv{position:relative;flex:none;height:var(--sph);aspect-ratio:1080/1528;border-radius:12px;overflow:hidden;scroll-snap-align:center;background:#1a1a1f;box-shadow:0 16px 50px rgba(0,0,0,.55);transform:scale(.86);opacity:.5;transition:transform .35s var(--ease),opacity .35s}
+.sv.cur{transform:none;opacity:1}
+.sv img{width:100%;height:100%;object-fit:contain;display:block}
+.sv .sload{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:500 12px var(--mono);opacity:0;pointer-events:none;transition:opacity .2s}
+.sv.busy img{opacity:.3}.sv.busy .sload{opacity:.8}
+.sdots{display:flex;gap:7px;justify-content:center;margin-top:10px;position:relative;z-index:35}
+.sdots i{width:7px;height:7px;border-radius:9px;background:color-mix(in srgb,var(--fg) 30%,transparent);cursor:pointer;transition:width .3s var(--ease),background .3s}
+.sdots i.on{width:22px;background:var(--fg)}
+.sname{font:800 18px var(--body);margin-top:8px;text-align:center}
+.schips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:14px;position:relative;z-index:35}
+.schips button,.sfmt button{font:600 13px var(--body);padding:8px 12px;border-radius:99px;border:1.5px solid color-mix(in srgb,var(--fg) 35%,transparent);background:transparent;color:var(--fg);cursor:pointer}
+.schips button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.sfmt{display:flex;gap:6px;margin-top:8px;position:relative;z-index:35}
+.sfmt button{font:500 11px var(--mono);padding:6px 10px}.sfmt button.on{background:#c6ff3d;color:#0d0f0a;border-color:#c6ff3d}
+
+.stack{display:flex;gap:10px;align-items:flex-end;height:170px;margin-top:22px}
+.stack>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.stack .seg{width:100%;height:0;transition:height 1.2s var(--ease) var(--d)}
+.on .stack .seg{height:var(--h)}
+.stack .seg.s{background:var(--ac);border-radius:0 0 4px 4px}.stack .seg.l{background:var(--ac2)}.stack .seg.n{border:2px dashed var(--fg);opacity:.55;border-radius:6px 6px 0 0}
+.stack .seg:first-child{border-top-left-radius:6px;border-top-right-radius:6px}
+.stack small{font:600 12px var(--body);margin-top:8px;color:var(--mut);white-space:nowrap}
+.stack b{font:700 13px var(--mono);margin-bottom:6px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font:500 12px var(--mono);color:var(--mut)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+</style>
+</head>
+<body>
+<div id="outer"></div>
+<div id="stage">
+  <canvas id="bgc"></canvas>
+  <div id="slides"></div>
+  <div id="tap"><div id="tprev"></div><div id="tnext"></div></div>
+  <div id="bars"></div>
+  <div id="top"><span id="toplbl">пульс · итоги</span><span class="sp"></span>
+    <button id="bpause" aria-label="пауза"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    <button id="bmute" aria-label="звук"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+  </div>
+  <div id="now"><div class="eq"><s></s><s></s><s></s></div><img alt=""><div><span class="t"></span><small class="ar"></small></div></div>
+</div>
+<script src="data.js"></script>
+<script>
+'use strict';
+const W = window.W, Y = W.year_att, CL = W.clips || {};
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => Math.round(n).toLocaleString('ru-RU');
+const plural = (n, a, b, c) => { n = Math.abs(n) % 100; const m = n % 10; return n > 10 && n < 20 ? c : m > 1 && m < 5 ? b : m === 1 ? a : c; };
+const cnt = (n, d = 0) => `<span data-count="${n}" data-dec="${d}">0</span>`;
+const MON = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const MONG = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONN = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const dm = s => { const [d, m] = s.split('.'); return `${+d} ${MONG[+m - 1]}`; };
+const iso = s => { const [y, m, d] = s.split('-'); return `${+d} ${MONG[+m - 1]}`; };
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const short = n => n.length > 34 ? n.replace('программного обеспечения', 'ПО').replace('программных систем', 'ПС').replace('и разработка приложений виртуальной и дополненной реальности', '… VR/AR').replace('Проектирование и разработка', 'Проект. и разраб.') : n;
+const pick = (...k) => { for (const x of k) if (CL[x]) return CL[x]; return null; };
+const F = W.gender === 'f', G = (m, f) => F ? f : m;
+const yrs = W.sems && W.sems.length ? Math.round(W.sems.length / 2 * 10) / 10 : 0;
+const yrsT = !W.sems || W.sems.length < 2 ? 'семестр' : `${String(yrs).replace('.', ',')} ${yrs % 1 ? 'года' : plural(yrs, 'год', 'года', 'лет')}`;
+const since = W.sems && W.sems[0] ? (([m, y]) => `${MONG[+m - 1]} ${y}`)(W.sems[0].from.split('.')) : '';
+
+const TH = { // тёмные фоны, неоновые акценты; фон слайда рисуют топографические кольца
+  lime: ['#06080a', '#f2f5ea', '#c6ff3d', '#2fe0ff'], pink: ['#0c0410', '#fff0fb', '#ff4fd8', '#7b6bff'],
+  blue: ['#04061a', '#eef2ff', '#7b93ff', '#33e1ff'], orange: ['#110603', '#fff1e8', '#ff6a3d', '#ffd23f'],
+  red: ['#110304', '#fff0ec', '#ff3b4f', '#ff9f0a'], mint: ['#02100c', '#eafff6', '#3dffb0', '#c6ff3d'],
+  violet: ['#09061a', '#f1ecff', '#a77bff', '#ff4fd8'], cream: ['#060812', '#eef2ff', '#a9b8ff', '#ff7f7f'],
+  yellow: ['#0b0a02', '#fffbe6', '#ffe14d', '#ff4fd8'], ink: ['#000000', '#ffffff', '#ffffff', '#c6ff3d'],
+  acid: ['#050800', '#f4ffe0', '#c6ff3d', '#ff4fd8'],
+};
+const S = [];
+const add = (o) => S.push(o);
+
+const R = W.results || [];
+const closed = R.filter(r => r.grade && !/Не явился|Неуд|Не зачт/.test(r.grade));
+const late = closed.filter(r => r.late);
+const skipH = W.hours_absent, yp = pct(Y.present, Y.total);
+const SP = W.spring, AU = W.autumn;
+
+/* тип личности по доле посещённых пар за год */
+const PERSONA = yp < 15 ? [G('Студент', 'Студентка'), 'Шрёдингера', 'Пока не откроешь ведомость, непонятно: учишься ты или нет.' + (R.some(r => r.score) ? ' Но сессию каждый раз почему-то закрываешь.' : ' Сессия покажет.')]
+  : yp < 40 ? ['Свободный', 'слушатель'].map((x, i) => i ? x : G(x, 'Свободная')).concat(['Ходишь, когда интересно. Остальное время у тебя, видимо, свои курсы.'])
+  : yp < 70 ? [G('Стабильный', 'Стабильная'), G('середняк', 'середнячка'), 'Не пропадаешь, но и не живёшь в аудитории. Золотая середина.']
+  : yp < 90 ? [G('Почти', 'Почти'), G('отличник', 'отличница'), 'Преподаватели знают тебя в лицо, и, кажется, это взаимно.']
+  : [G('Хранитель', 'Хранительница'), 'аудитории', 'Ты ходишь на пары чаще, чем некоторые преподаватели. Уважение.'];
+const PNAME = PERSONA[0] + ' ' + PERSONA[1];
+
+/* ---------------------------------------------------------------- слайды */
+add({theme: 'lime', dur: 0, clip: null, cls: 'center', html: `
+  <div class="marq" style="top:9%"><span>${(W.year + ' · пульс · пары · ').repeat(8)}</span></div>
+  <div class="marq rev" style="bottom:12%"><span>${('РТУ МИРЭА · ' + (W.group ? esc(W.group) + ' · ' : '')).repeat(6)}</span></div>
+  <div class="kicker a" style="--d:100ms">итоги года · по данным пульса</div>
+  <h1 class="a blur" style="--d:250ms;font-size:clamp(46px,60px,80px)">Твой<br><span class="ac">${W.year}</span><br>в универе</h1>
+  <p class="a mut" style="--d:700ms;margin-top:18px;max-width:300px">Мы посчитали каждую пару. Каждую. Сядь поудобнее${yp < 50 ? ', если ещё не сидишь дома' : ''}.</p>
+  <div class="a pop" style="--d:1000ms"><button class="btn pulse" id="go">▶ Погнали</button></div>
+  ${W.group ? `<span class="sticker a pop" style="--d:1300ms;top:calc(72px + 3%);right:7%;transform:rotate(8deg)">${esc(W.group)}</span>` : ''}
+  <span class="sticker s2 a pop" style="--d:1450ms;bottom:calc(70px + 5%);left:7%;transform:rotate(-7deg)">${yp < 50 ? 'без прогулов не обошлось' : 'со звуком лучше'}</span>`});
+
+add({theme: 'ink', dur: 8000, clip: pick('t2', 't0'), html: `
+  <div class="kicker a">глава 1 · посещаемость</div>
+  <h2 class="a" style="--d:100ms">В этом году в твоём расписании стояло</h2>
+  <div class="mega a zoom" style="--d:600ms;margin-top:18px">${cnt(Y.total)}</div>
+  <h2 class="a" style="--d:900ms">${plural(Y.total, 'пара', 'пары', 'пар')}</h2>
+  <p class="a" style="--d:1500ms;margin-top:22px">Ты ${G('пришёл', 'пришла')} на <span class="hl">${Y.present}</span>. Это ${yp}%.</p>
+  <p class="a mut" style="--d:2000ms;margin-top:10px">${yp < 50 ? `${fmt(skipH)} ${plural(skipH, 'час', 'часа', 'часов')} пар прошли без тебя и ${String(W.hours_present).replace('.', ',')} с тобой. Примерно как сериал против трейлера.` : `${String(W.hours_present).replace('.', ',')} часов ты ${G('провёл', 'провела')} на парах. Это ${Math.round(W.hours_present / 24)} ${plural(Math.round(W.hours_present / 24), 'сутки', 'суток', 'суток')} без перерыва на сон.`}</p>`});
+
+{ // твой процент: кольцо заполняется до доли посещённых пар
+  const R0 = 130, len = 2 * Math.PI * R0, off = len * (1 - Math.min(yp, 100) / 100);
+  const line = yp < 10 ? `Если бы это был заряд телефона, он бы уже выключился. Ты ${G('был', 'была')} примерно на каждой ${Math.round(100 / Math.max(yp, 1))}-й паре.`
+    : yp < 25 ? `Примерно каждая ${Math.round(100 / yp)}-я пара. Режим энергосбережения включён.`
+    : yp < 50 ? 'Меньше половины, но и не ноль. Стакан скорее пуст, но не до конца.'
+    : yp < 75 ? 'Больше половины пар. Преподаватели тебя точно видели.'
+    : yp < 90 ? 'Почти полный заряд. Пропуски можно пересчитать по пальцам пары рук.'
+    : 'Ты ходишь чаще, чем некоторые преподаватели.';
+  add({theme: yp < 25 ? 'red' : yp < 60 ? 'orange' : 'mint', dur: 8000, cls: 'center', html: `
+  <div class="kicker a" style="color:var(--fg);opacity:.75">твой процент</div>
+  <div class="ring a zoom" style="--d:200ms;--len:${len.toFixed(1)};--off:${off.toFixed(1)}"><svg viewBox="0 0 300 300"><circle class="bg" cx="150" cy="150" r="${R0}"/><circle class="fg" cx="150" cy="150" r="${R0}"/></svg><b style="font-size:${yp >= 100 ? 44 : yp >= 10 ? 54 : 74}px">${cnt(yp)}%</b></div>
+  <p class="a" style="--d:1400ms;margin-top:10px;max-width:320px">${line}</p>
+  <p class="small a" style="--d:2000ms;margin-top:10px">${Y.present} из ${Y.total} пар за ${W.year} год</p>`});
+}
+
+if (SP && SP.total) {
+  const zero = !SP.present, sp = pct(SP.present, SP.total);
+  const subj = W.subjects.filter(s => s[1] === SP.sem && !s[2]).map(s => short(s[0]));
+  add({theme: zero || sp < 25 ? 'red' : 'mint', dur: 9500, clip: pick('t3'), html: `
+  <div class="kicker a" style="color:var(--fg);opacity:.75">весенний семестр</div>
+  <div class="big a pop" style="--d:150ms;font-size:${(SP.present + '/' + SP.total).length > 5 ? 62 : 86}px;color:var(--fg)">${SP.present}<span style="opacity:.4">/${SP.total}</span></div>
+  <h2 class="a" style="--d:600ms">${zero ? 'Ни одной пары.<br>Вообще.' : sp < 25 ? 'Весна прошла мимо' : sp < 60 ? 'Весна в режиме экономии' : 'Весна засчитана'}</h2>
+  <p class="a" style="--d:1100ms;margin-top:14px">${W.gap_study >= 10 ? `С ${dm(W.gap_from)} по ${dm(W.gap_to)} ты не ${G('дошёл', 'дошла')} до универа ни разу: <span class="hl">${W.gap_study} ${plural(W.gap_study, 'учебный день', 'учебных дня', 'учебных дней')}</span> подряд.` : `Это ${sp}% весенних пар.`}${W.absent_run > 20 ? ` Рекорд: ${W.absent_run} ${plural(W.absent_run, 'пропуск', 'пропуска', 'пропусков')} подряд.` : ''}</p>
+  ${zero ? `<p class="small a" style="--d:1600ms;margin-top:10px;color:var(--fg);opacity:.7">Весной ты ${G('провёл', 'провела')} в универе ровно столько же времени, сколько на Луне.</p>` : ''}
+  ${subj.length ? `<div class="trash">${subj.slice(0, 9).map((t, i) => `<span style="left:${(i * 23) % 70}%;--d:${1800 + i * 420}ms;--r:${(i % 2 ? 1 : -1) * (15 + i * 6)}deg">${esc(t)}</span>`).join('')}</div>` : ''}`});
+}
+
+if (W.first) {
+  const comeback = W.gap_study >= 15 && W.gap_from_start && W.sems && W.sems.length > 1 && +W.sems[0].from.split('.')[1] < W.year;
+  const firstEver = W.sems && W.sems.length === 1;
+  add({theme: 'mint', dur: 8500, clip: pick('t4', 't1'), cls: 'center', html: `
+  <div class="kicker a">${comeback ? 'камбэк года' : firstEver ? 'первая пара в универе' : 'первая пара года'}</div>
+  <div class="big a zoom" style="--d:200ms;font-size:clamp(40px,50px,64px)">${dm(W.first.at.split(' ')[0])}</div>
+  <h2 class="a" style="--d:700ms;margin-top:6px">${W.first.at.split(' ')[1]}</h2>
+  <p class="a" style="--d:1200ms;margin-top:22px">${firstEver ? 'С неё всё началось' : 'Первая пара года'}: <b class="ac">${esc(W.first.name)}</b>, ${W.first.type === 'ЛК' ? 'лекция' : W.first.type === 'ПР' ? 'практика' : 'занятие'}.</p>
+  <p class="a mut" style="--d:1700ms;margin-top:10px">${+W.first.at.split(' ')[1].split(':')[0] >= 17 ? 'Вечерняя, разумеется. Начинать надо мягко.' : +W.first.at.split(' ')[1].split(':')[0] < 10 ? 'Утренняя. Сильное начало.' : 'Начало положено.'}</p>
+  ${comeback ? `<p class="small a" style="--d:2300ms;margin-top:16px">Охранник на входе: «${G('Молодой человек', 'Девушка')}, вы к кому?»</p>` : ''}`});
+}
+
+{
+  const mx = Math.max(...W.months.map(m => m[0] + m[1]));
+  const best = W.months.reduce((b, m, i) => m[0] > W.months[b][0] ? i : b, 0);
+  const empty = W.months.map((m, i) => m[1] && !m[0] ? i : -1).filter(i => i >= 0);
+  add({theme: 'blue', dur: 8500, html: `
+  <div class="kicker a">по месяцам</div>
+  <h2 class="a" style="--d:100ms">${Y.present ? MONN[best][0].toUpperCase() + MONN[best].slice(1) + ' силы воли' : 'Год без синих столбиков'}</h2>
+  <div class="months" style="height:180px;margin-top:26px">${W.months.map((m, i) => `<div style="position:relative">
+    <i style="--h:${Math.max(2, (m[0] + m[1]) / mx * 100)}%;--d:${400 + i * 70}ms;background:color-mix(in srgb,var(--fg) 18%,transparent);position:absolute;bottom:14px"></i>
+    <i style="--h:${m[0] ? Math.max(3, m[0] / mx * 100) : 0}%;--d:${1300 + i * 70}ms;position:relative;z-index:1"></i><small>${MON[i][0]}</small></div>`).join('')}</div>
+  <p class="small a" style="--d:600ms;margin-top:8px"><span class="ac">■</span> ${G('пришёл', 'пришла')} · <span style="opacity:.5">■</span> стояло в расписании</p>
+  <p class="a" style="--d:2000ms;margin-top:14px">${Y.present ? `Лучший месяц: ${MONN[best]}, ${W.months[best][0]} ${plural(W.months[best][0], 'пара', 'пары', 'пар')}.` : 'Серые столбики есть, синих нет. Расписание старалось.'}${empty.length >= 3 ? ` А ${empty.length} ${plural(empty.length, 'месяц', 'месяца', 'месяцев')} синие столбики так и не выросли.` : ''}</p>`});
+}
+
+if (SP && AU && SP.total && AU.total) { // весна против осени
+  const sp = pct(SP.present, SP.total), au = pct(AU.present, AU.total), d = au - sp;
+  const verdict = Math.abs(d) < 5 ? `Ничья: что весной, что осенью около ${Math.round((sp + au) / 2)}%. Стабильность — признак мастерства.`
+    : d > 0 ? `Осенью ты ${G('ожил', 'ожила')}: +${d} ${plural(d, 'пункт', 'пункта', 'пунктов')}.${sp === 0 ? ' С нуля, между прочим.' : ''} Новый учебный год, новый ты.`
+    : `Весной ты ${G('был', 'была')} бодрее: осенью минус ${-d} ${plural(-d, 'пункт', 'пункта', 'пунктов')}. Выгорание подкралось незаметно.`;
+  const col = (name, s, v, cls) => `<div><small>${name} · ${s.sem}-й сем</small><div class="big ${cls}">${cnt(v)}%</div><div class="bar"><i style="--w:${Math.max(2, v)}%;--d:900ms;${cls ? 'background:var(--ac2)' : ''}"></i></div><small style="margin-top:8px">${s.present} из ${s.total} пар</small></div>`;
+  add({theme: 'cream', dur: 8500, html: `
+  <div class="kicker a">весна против осени</div>
+  <h2 class="a" style="--d:100ms">${Math.abs(d) < 5 ? 'Два семестра, один темп' : d > 0 ? 'Осень победила' : 'Весна победила'}</h2>
+  <div class="sva a pop" style="--d:400ms">${col('весна', SP, sp, d >= 5 ? '' : 'ac2')}${col('осень', AU, au, d >= 5 ? 'ac2' : '')}</div>
+  <p class="a" style="--d:1600ms;margin-top:18px">${verdict}</p>`});
+}
+
+{
+  const sl = W.slots.filter(s => s[1] + s[2] > 5).map(s => [s[0], s[1], s[1] + s[2]]);
+  if (sl.length > 2) {
+    const bestS = sl.reduce((b, s) => s[1] / s[2] > b[1] / b[2] ? s : b, sl[0]);
+    const many = sl.reduce((b, s) => s[1] > b[1] ? s : b, sl[0]);
+    const late_ = bestS[0] >= '14:00';
+    add({theme: 'violet', dur: 9000, html: `
+  <div class="kicker a">когда ты приходишь</div>
+  <h2 class="a" style="--d:100ms">${late_ ? 'Чем позже пара, тем больше шансов' : bestS[0] < '11:00' ? 'Жаворонок, кто бы мог подумать' : 'Обеденный студент'}</h2>
+  <div style="margin-top:18px">${sl.map((s, i) => `<div class="row a left" style="--d:${400 + i * 140}ms;padding:6px 0"><span class="n" style="width:78px;font-size:18px">${s[0]}</span>
+    <div class="t"><div class="bar" style="height:10px;margin:0"><i style="--w:${Math.max(2, s[1] / s[2] * 100)}%;--d:${700 + i * 140}ms"></i></div></div>
+    <div class="v" style="width:64px">${s[1]}/${s[2]}</div></div>`).join('')}</div>
+  <p class="a" style="--d:1800ms;margin-top:14px">На пару в <span class="ac">${bestS[0]}</span> ты приходишь в ${pct(bestS[1], bestS[2])}% случаев, на первую в ${sl[0][0]} в ${pct(sl[0][1], sl[0][2])}%. Чаще всего ты бываешь на ${many[0]}.</p>`});
+  }
+}
+
+{
+  const wd = W.wdays.filter(w => w[1] + w[2] > 0);
+  const mx = Math.max(...wd.map(w => w[1] / (w[1] + w[2])), .01);
+  const best = wd.reduce((b, w) => w[1] / (w[1] + w[2]) > b[1] / (b[1] + b[2]) ? w : b, wd[0]);
+  const sat = W.wdays.find(w => w[0] === 'сб');
+  const NAME = {пн: 'Понедельник', вт: 'Вторник', ср: 'Среда', чт: 'Четверг', пт: 'Пятница', сб: 'Суббота'};
+  const DAT = {пн: 'понедельникам', вт: 'вторникам', ср: 'средам', чт: 'четвергам', пт: 'пятницам', сб: 'субботам'};
+  if (Y.present) add({theme: 'orange', dur: 8000, html: `
+  <div class="kicker a">дни недели</div>
+  <h1 class="a" style="--d:100ms;font-size:${NAME[best[0]].length > 7 ? 30 : 41}px">${NAME[best[0]]}<br><span class="ac">твой день</span></h1>
+  <div class="stars">${wd.map((w, i) => { const p = w[1] / (w[1] + w[2]); return `<div><b class="a" style="--d:${1200 + i * 120}ms">${pct(w[1], w[1] + w[2])}%</b><div class="col ${w[1] ? '' : 'bad'}" style="--h:${Math.max(3, p / mx * 100)}%;--d:${400 + i * 120}ms"></div><small>${w[0]}</small></div>`; }).join('')}</div>
+  <p class="a" style="--d:1900ms;margin-top:18px">${best[1]} ${plural(best[1], 'пара', 'пары', 'пар')} из ${best[1] + best[2]} по ${DAT[best[0]]}.${sat && sat[2] > 5 ? ` Субботы: ${sat[1]} из ${sat[1] + sat[2]}.${pct(sat[1], sat[1] + sat[2]) < 15 ? ' Выходной есть выходной.' : ' Даже в субботу. Уважаем.'}` : ''}</p>`});
+}
+
+if (AU && AU.total) {
+  const sb = W.subjects.filter(s => s[1] === AU.sem).sort((a, b) => b[2] / b[3] - a[2] / a[3]).slice(0, 8);
+  const top = sb[0], low = sb[sb.length - 1];
+  add({theme: 'cream', dur: 9500, html: `
+  <div class="kicker a">предметы осени</div>
+  <h2 class="a" style="--d:100ms;margin-bottom:10px">${pct(AU.present, AU.total) < 50 ? `Кого ты ${G('удостоил', 'удостоила')} визитом` : 'Твои пары этой осени'}</h2>
+  ${sb.map((s, i) => `<div class="row a left" style="--d:${300 + i * 130}ms;padding:5px 0"><span class="n" style="font-size:20px;width:28px">${i + 1}</span>
+     <div class="t"><b style="font-size:14px">${esc(short(s[0]))}</b><div class="bar"><i style="--w:${Math.max(2, s[2] / s[3] * 100)}%;--d:${600 + i * 130}ms"></i></div></div>
+     <div class="v">${s[2]}/${s[3]}</div></div>`).join('')}
+  <p class="a" style="--d:1700ms;margin-top:12px">${esc(short(top[0]))}: <span class="hl">${pct(top[2], top[3])}%</span>${pct(top[2], top[3]) >= 50 ? `, почти ${G('отличник', 'отличница')}` : ''}.${low !== top ? ` ${esc(short(low[0]))}: ${low[2]} ${plural(low[2], 'визит', 'визита', 'визитов')}${low[2] <= 1 ? (low[2] ? ', просто заглянуть.' : '. Даже не заглянуть.') : '.'}` : ''}</p>`});
+}
+
+if (W.subjects_all && W.subjects_all.length > 3) {
+  const all = W.subjects_all.map(s => ({n: s[0], sems: s[1], p: s[2], t: s[3]}));
+  const top = all.filter(s => s.t >= 10).sort((a, b) => b.p / b.t - a.p / a.t || b.p - a.p).slice(0, 5);
+  const anti = [...all].sort((a, b) => (b.t - b.p) - (a.t - a.p)).slice(0, 3);
+  const zero = all.filter(s => !s.p).length, mx = top.length ? top[0].p / top[0].t || 1 : 1;
+  const SEM = a => a.length > 1 ? `${a[0]}–${a[a.length - 1]} сем` : `${a[0]} сем`;
+  if (top.length) add({theme: 'ink', dur: 10500, html: `
+  <div class="kicker a">рейтинг за ${yrsT} · ${all.length} ${plural(all.length, 'предмет', 'предмета', 'предметов')}</div>
+  <h2 class="a" style="--d:100ms;margin-bottom:8px">Зал славы</h2>
+  ${top.map((s, i) => `<div class="row a left" style="--d:${300 + i * 120}ms;padding:4px 0"><span class="n" style="font-size:20px;width:28px">${i + 1}</span>
+     <div class="t"><b style="font-size:14px">${esc(short(s.n))}</b><small>${SEM(s.sems)} · ${s.p} из ${s.t}</small><div class="bar" style="margin-top:3px"><i style="--w:${Math.max(2, s.p / s.t / mx * 100)}%;--d:${600 + i * 120}ms"></i></div></div>
+     <div class="v">${pct(s.p, s.t)}%</div></div>`).join('')}
+  <h2 class="a" style="--d:1200ms;margin:16px 0 6px;font-size:22px;color:var(--ac2)">Зал позора</h2>
+  ${anti.map((s, i) => `<div class="row a left" style="--d:${1400 + i * 150}ms;padding:4px 0"><span class="n" style="font-size:20px;width:28px;color:var(--ac2)">${all.length - i}</span>
+     <div class="t"><b style="font-size:14px">${esc(short(s.n))}</b><small>${SEM(s.sems)} · ${G('был', 'была')} ${s.p} из ${s.t}</small></div>
+     <div class="v" style="color:var(--ac2)">−${s.t - s.p}</div></div>`).join('')}
+  <p class="small a" style="--d:2100ms;margin-top:12px">${zero ? `${zero} из ${all.length} предметов ты не ${G('посетил', 'посетила')} ни разу за всё время. ` : ''}Зал позора считается по числу прогулянных пар.</p>`});
+}
+
+if (W.types.lk[1] > 5 && W.types.pr[1] > 5) {
+  const lk = pct(W.types.lk[0], W.types.lk[1]), pr = pct(W.types.pr[0], W.types.pr[1]);
+  add({theme: 'yellow', dur: 8000, html: `
+  <div class="kicker a">лекции vs практики</div>
+  <h2 class="a" style="--d:100ms">${lk < pr ? (pr < 30 ? 'Лекции проигрывают даже практикам' : 'Практики побеждают') : lk > pr ? 'Лекции внезапно в лидерах' : 'Ничья'}</h2>
+  <div class="vs">
+    <div class="side a pop" style="--d:500ms"><div class="small">лекции</div><div class="big">${lk}%</div><div class="small">${W.types.lk[0]} из ${W.types.lk[1]}</div></div>
+    <div class="x a" style="--d:800ms">vs</div>
+    <div class="side a pop" style="--d:1100ms"><div class="small">практики</div><div class="big ac2">${pr}%</div><div class="small">${W.types.pr[0]} из ${W.types.pr[1]}</div></div>
+  </div>
+  <p class="a" style="--d:1600ms">Учебных дней в году было ${W.study_days}. В универ ты ${G('доехал', 'доехала')} в <span class="hl">${W.present_days}</span>${W.full_days ? `, и ${W.full_days} ${plural(W.full_days, 'раз', 'раза', 'раз')} ${G('отсидел', 'отсидела')} все пары дня до конца` : ''}.</p>
+  ${lk < 20 ? `<p class="small a" style="--d:2200ms;margin-top:12px">Половина лекторов, скорее всего, узнала бы тебя только по фото в ведомости.</p>` : ''}`});
+}
+
+if (closed.length) {
+  const C = k => closed.filter(r => r.grade === k).length;
+  const ns = R.filter(r => /Не явился/.test(r.grade)).length, bad = R.filter(r => /Неуд|Не зачт/.test(r.grade)).length;
+  const cols = [['отл', C('Отлично')], ['хор', C('Хорошо')], ['удовл', C('Удовлетворительно')], ['зачёт', C('Зачтено')]];
+  if (ns) cols.push(['неявка', ns, 1]); if (bad) cols.push(['неуд', bad, 1]);
+  const mx = Math.max(...cols.map(c => c[1]), 1);
+  add({theme: 'pink', dur: 9000, clip: pick('t1', 't0'), html: `
+  <div class="kicker a">глава 2 · сессия</div>
+  <div class="big a pop" style="--d:150ms">${cnt(closed.length)}</div>
+  <h2 class="a" style="--d:400ms">${plural(closed.length, 'оценка', 'оценки', 'оценок')} за год</h2>
+  <div class="stars" style="height:160px">${cols.map(([l, v, b], i) => `<div><b class="a" style="--d:${1200 + i * 120}ms">${v}</b><div class="col ${b ? 'bad' : ''}" style="--h:${Math.max(2, v / mx * 100)}%;--d:${500 + i * 120}ms"></div><small>${l}</small></div>`).join('')}</div>
+  <p class="a" style="--d:1900ms;margin-top:18px">${late.length > closed.length / 2 ? `И вот главное: <span class="hl">${late.length} из ${closed.length}</span> получены не в сессию. Сессия для тебя не событие, а сезон.` : late.length ? `${closed.length - late.length} из ${closed.length} получены прямо в сессию. Остальные чуть позже, но кто считает.` : 'Все до одной получены в сессию. Без хвостов. Так вообще можно было?'}</p>`});
+}
+
+if (W.exams && W.exams.length) {
+  const E = W.exams, tot = E.reduce((a, e) => a + e.total, 0), ses = E.reduce((a, e) => a + e.session, 0), lt = E.reduce((a, e) => a + e.late, 0);
+  const mx = Math.max(...E.map(e => e.total), 1), H = v => v / mx * 100;
+  const zero = E.filter(e => !e.session && e.total).map(e => e.sem);
+  const L = W.exam_latest;
+  add({theme: 'cream', dur: 11000, clip: pick('t1', 't2'), html: `
+  <div class="kicker a" style="color:var(--fg);opacity:.7">зачёты и экзамены · за ${yrsT}</div>
+  <div class="big a pop" style="--d:150ms">${cnt(ses + lt)}<span style="opacity:.35;font-size:.55em">/${tot}</span></div>
+  <h2 class="a" style="--d:400ms">Столько зачётов и экзаменов ты ${G('закрыл', 'закрыла')}. В сессию из них <span class="hl">${ses}</span></h2>
+  <div class="stack">${E.map((e, i) => `<div><b class="a" style="--d:${1300 + i * 110}ms">${e.session}/${e.total}</b>
+    ${e.noshow ? `<div class="seg n" style="--h:${H(e.noshow)}%;--d:${500 + i * 110}ms"></div>` : ''}
+    ${e.late ? `<div class="seg l" style="--h:${H(e.late)}%;--d:${500 + i * 110}ms"></div>` : ''}
+    ${e.session ? `<div class="seg s" style="--h:${H(e.session)}%;--d:${500 + i * 110}ms"></div>` : ''}<small>${e.sem} сем</small></div>`).join('')}</div>
+  <div class="leg a" style="--d:900ms"><span><i style="background:var(--ac)"></i>в сессию</span><span><i style="background:var(--ac2)"></i>позже</span><span><i style="border:1.5px dashed var(--fg)"></i>не сдано</span></div>
+  <p class="a" style="--d:1900ms;margin-top:14px">${lt ? `${lt} из них ты ${G('закрыл', 'закрыла')}, когда все уже отдыхали.${zero.length >= 2 ? ` В ${zero.join('-м и ')}-м семестрах в сессию не сдано ни одного.` : ''}${lt > ses ? ' Сессия для тебя не дедлайн, а рекомендация.' : ''}` : 'Всё в сессию, ни одного хвоста. Редкий вид.'}</p>
+  ${L && L.days > 60 ? `<p class="small a" style="--d:2500ms;margin-top:10px">Рекорд долгостроя: ${esc(short(L.name))}, ${L.kind === 'Э' ? 'экзамен' : 'зачёт'} ${L.sem}-го семестра, сдан ${iso(L.date)} ${L.date.slice(0, 4)}, через ${L.days} ${plural(L.days, 'день', 'дня', 'дней')} после сессии. ${L.grade === 'Удовлетворительно' ? '«Удовл», но какой ценой.' : L.grade === 'Зачтено' ? '«Зачтено». Терпение преподавателя бесконечно.' : ''}</p>` : ''}`});
+}
+
+{
+  const byDay = {}; closed.forEach(r => (byDay[r.date] = (byDay[r.date] || 0) + 1));
+  const bd = Object.entries(byDay).sort((a, b) => b[1] - a[1])[0];
+  const byM = {}; late.forEach(r => (byM[r.date.slice(5, 7)] = (byM[r.date.slice(5, 7)] || 0) + 1));
+  const bm = Object.entries(byM).sort((a, b) => b[1] - a[1])[0];
+  const ms = bm ? late.filter(r => r.date.slice(5, 7) === bm[0]) : [];
+  const span = ms.length ? (new Date(ms[ms.length - 1].date) - new Date(ms[0].date)) / 864e5 + 1 : 0;
+  const gl = {Отлично: 'отл', Хорошо: 'хор', Удовлетворительно: 'удовл', Зачтено: 'зачёт'};
+  if (late.length >= 4) add({theme: 'acid', dur: 12000, clip: pick('t2', 't0'), html: `
+  <div class="kicker a">пересдачный марафон</div>
+  <h2 class="a" style="--d:100ms">${ms.length > 3 ? `${ms.length} ${plural(ms.length, 'предмет', 'предмета', 'предметов')} за ${span} ${plural(span, 'день', 'дня', 'дней')} ${MONG[+bm[0] - 1]}` : 'Год закрытых хвостов'}</h2>
+  ${bd && bd[1] > 2 ? `<p class="a" style="--d:400ms;margin-top:8px">Рекорд: <span class="hl">${bd[1]} за один день</span>, ${iso(bd[0])}.</p>` : ''}
+  <div class="tlwrap a" style="--d:700ms;height:58%"><div class="tl">${closed.map(r => `<div><b>${r.date.slice(8)}.${r.date.slice(5, 7)}</b><span>${esc(short(r.name))} · ${gl[r.grade] || esc(r.grade)}</span></div>`).join('')}</div></div>`});
+}
+
+{
+  const tc = {}; closed.forEach(r => r.teacher && r.teacher.split(', ').forEach(t => tc[t] = (tc[t] || 0) + 1));
+  const tt = Object.entries(tc).sort((a, b) => b[1] - a[1]);
+  if (tt.length && tt[0][1] > 1) add({theme: 'ink', dur: 7500, cls: 'center', html: `
+  <div class="kicker a">препод года</div>
+  <p class="a" style="--d:200ms">Чаще всех тебе ставил оценки…</p>
+  <h1 class="a zoom" style="--d:900ms;margin-top:18px;font-size:clamp(34px,44px,56px)">${esc(tt[0][0])}</h1>
+  <p class="a" style="--d:1500ms;margin-top:14px">${tt[0][1]} ${plural(tt[0][1], 'раз', 'раза', 'раз')}: ${[...new Set(closed.filter(r => r.teacher.includes(tt[0][0])).map(r => short(r.name)))].map(esc).join(', ')}. Кажется, тебя тут уже узнают в лицо.</p>
+  <div class="cloud" style="justify-content:center">${tt.slice(1, 9).map(([n, c], i) => `<span class="pill a pop ${i === 0 ? 'f' : ''}" style="--d:${1900 + i * 120}ms">${esc(n)} · ${c}</span>`).join('')}</div>`});
+}
+
+if (W.debts && W.debts.length) {
+  const parse = s => { const [d, t] = s.split(' '); const [D, M, Yy] = d.split('.'); return new Date(`${Yy}-${M}-${D}T${t}:00+03:00`); };
+  const today = new Date().toLocaleDateString('ru-RU', {timeZone: 'Europe/Moscow'}).slice(0, 5);
+  const rows = (W.retakes.length ? W.retakes : W.debts.map(d => ({name: d.name}))).map((r, i) => {
+    let info = '';
+    if (r.at) {
+      const at = parse(r.at), mins = Math.round((at - Date.now()) / 6e4), endT = parse(r.at.split(' ')[0] + ' ' + r.end);
+      const when = Date.now() > endT ? 'уже прошла' : mins <= 0 ? 'идёт прямо сейчас' : mins < 60 * 24 ? `через ${mins >= 60 ? Math.floor(mins / 60) + ' ч ' : ''}${mins % 60} мин` : '';
+      info = `<small style="color:var(--fg);opacity:.85">${r.at.slice(0, 5) === today ? 'сегодня' : dm(r.at.slice(0, 5))}, ${r.at.slice(11)}–${r.end} · ${esc(r.room)}${when ? ` · <b>${when}</b>` : ''}</small>`;
+    }
+    return `<div class="quote a left" style="--d:${700 + i * 450}ms"><q style="quotes:none">${esc(short(r.name))}</q>${info}</div>`;
+  });
+  add({theme: 'red', dur: 10000, clip: pick('t3', 't4'), html: `
+  <div class="kicker a" style="color:var(--fg);opacity:.75">незакрытое</div>
+  <div class="big a pop" style="--d:150ms;color:var(--fg)">${W.debts.length}</div>
+  <h2 class="a" style="--d:400ms;margin-bottom:18px">${plural(W.debts.length, 'долг тянется', 'долга тянутся', 'долгов тянутся')} с прошлых сессий</h2>
+  <div class="gap">${rows.slice(0, 4).join('')}</div>
+  <p class="small a" style="--d:1800ms;margin-top:16px">${W.retakes.length ? 'Даты пересдач из Пульса. Ни пуха.' : 'Дат пересдач в Пульсе пока нет. Ни пуха.'}</p>`});
+}
+
+if (W.sems && W.sems.length > 1) {
+  const sm = W.sems, mx = Math.max(...sm.map(s => s.present / s.total), .01);
+  const best = sm.reduce((b, s) => s.present / s.total > b.present / b.total ? s : b, sm[0]);
+  const worst = sm.reduce((b, s) => s.present / s.total < b.present / b.total ? s : b, sm[0]);
+  const last = sm[sm.length - 1];
+  add({theme: 'violet', dur: 9000, html: `
+  <div class="kicker a">за ${yrsT}</div>
+  <div class="big a pop" style="--d:150ms">${cnt(W.all_time.present)}<span style="opacity:.4;font-size:.5em">/${fmt(W.all_time.total)}</span></div>
+  <h2 class="a" style="--d:400ms">пар посещено${since ? ` с ${since}` : ''}</h2>
+  <div class="stars" style="height:150px">${sm.map((s, i) => `<div><b class="a" style="--d:${1200 + i * 110}ms">${pct(s.present, s.total)}%</b><div class="col ${s.present ? '' : 'bad'}" style="--h:${Math.max(3, s.present / s.total / mx * 100)}%;--d:${500 + i * 110}ms"></div><small>${s.sem} сем</small></div>`).join('')}</div>
+  <p class="a" style="--d:2000ms;margin-top:16px">${pct(best.present, best.total) - pct(worst.present, worst.total) < 6 ? `Стабильно все ${sm.length} ${plural(sm.length, 'семестр', 'семестра', 'семестров')}: около ${pct(W.all_time.present, W.all_time.total)}%. Как часы.` : `Лучший семестр: ${best.sem}-й, ${pct(best.present, best.total)}%. Худший: ${worst.sem}-й, ${pct(worst.present, worst.total)}%.${last === best && sm.length > 2 ? ' И лучший как раз последний. Растёшь.' : last === worst ? ' И худший как раз последний. Финишная прямая, видимо.' : ''}`}</p>`});
+}
+
+{ // тип личности
+  const tr = [[`${Y.present} ${plural(Y.present, 'пара', 'пары', 'пар')} из ${Y.total} за год${SP && SP.total && !SP.present ? ', весной ни одной' : ''}`]];
+  if (W.gap_study >= 10) tr.push([`${W.gap_study} ${plural(W.gap_study, 'учебный день', 'учебных дня', 'учебных дней')} подряд без универа`]);
+  if (closed.length) tr.push([late.length ? `${late.length} из ${closed.length} оценок получены вне сессии` : `Все ${closed.length} ${plural(closed.length, 'оценка получена', 'оценки получены', 'оценок получены')} в сессию`]);
+  const sl = W.slots.filter(s => s[1] + s[2] > 5);
+  if (sl.length > 2) { const e = sl.filter(s => s[0] >= '17:00'), m = sl.filter(s => s[0] < '12:00'); const r = a => a.reduce((x, s) => x + s[1], 0) / Math.max(1, a.reduce((x, s) => x + s[1] + s[2], 0));
+    tr.push([r(e) > r(m) ? 'Вечерние пары посещаешь лучше утренних' : 'Утренние пары посещаешь лучше вечерних']); }
+  if (AU && SP && AU.total && SP.total) tr.push([pct(AU.present, AU.total) > pct(SP.present, SP.total) + 10 ? `Осенью ${G('ожил', 'ожила')}: ${AU.present} ${plural(AU.present, 'пара', 'пары', 'пар')} против ${SP.present} весной` : pct(AU.present, AU.total) + 10 < pct(SP.present, SP.total) ? `Весной ${G('был', 'была')} бодрее, чем осенью` : 'Весной и осенью стабилен'.replace('стабилен', G('стабилен', 'стабильна'))]);
+  add({theme: 'acid', dur: 10000, html: `
+  <div class="kicker a">твой тип</div>
+  <div class="persona a blur" style="--d:200ms">${PERSONA[0]}<br>${PERSONA[1]}</div>
+  <p class="a" style="--d:700ms;margin:14px 0 10px">${PERSONA[2]}</p>
+  ${tr.slice(0, 5).map(([t], i) => `<div class="trait a left" style="--d:${1100 + i * 250}ms"><b>0${i + 1}</b><span>${t}</span></div>`).join('')}`});
+}
+
+{ // студия итоговых картинок: шаблоны рисуются на canvas, превью прямо на слайде
+  add({theme: 'ink', dur: 0, clip: pick('t0'), cls: 'studio', html: `
+  <div class="kicker a" style="--d:0ms;margin-bottom:10px">поделиться итогами</div>
+  <div class="scar a pop" style="--d:150ms" id="scar"></div>
+  <div class="sdots a" style="--d:400ms" id="sdots"></div>
+  <div class="sname a" style="--d:450ms" id="sname"></div>
+  <div class="a" style="--d:800ms;display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <button class="btn" id="save" style="margin-top:14px;padding:13px 20px;font-size:15px">Сохранить</button>
+    <button class="btn ghost" id="share" style="margin-top:14px;padding:13px 18px;font-size:15px">Поделиться</button>
+    <button class="btn ghost" id="again" style="margin-top:14px;padding:13px 16px;font-size:15px">↺</button>
+  </div>
+  <p class="small a" style="--d:1100ms;margin-top:10px;text-align:center">Увидимся в ${W.year + 1}.${yp < 50 ? ' Возможно, даже на паре.' : ''}</p>`});
+}
+
+document.title = `универ · итоги ${W.year}`; $('#toplbl').textContent = `пульс · итоги ${W.year}`;
+
+/* ------------------------------------------------------------- движок */
+const stage = $('#stage'), wrap = $('#slides'), bars = $('#bars');
+function fit() {
+  const vv = window.visualViewport, vw = vv ? vv.width : innerWidth, vh = vv ? vv.height : innerHeight;
+  // сцена: ширина от 412 до 600 и высота от 700 до 916 «дизайн-пикселей», остальное масштабом.
+  // На широких экранах (внутренний экран Fold, планшет) сцена расширяется вместо чёрных полей.
+  const sc = Math.min(vw / 412, vh / 700), w = Math.min(vw / sc, 600), h = Math.min(vh / sc, 916);
+  stage.style.setProperty('--s', sc); stage.style.setProperty('--h', h + 'px'); stage.style.setProperty('--w', w + 'px');
+  stage.style.setProperty('--rad', (vw - w * sc > 20 || vh - h * sc > 20) ? 28 / sc + 'px' : '0');
+}
+fit(); addEventListener('resize', fit); window.visualViewport && visualViewport.addEventListener('resize', fit);
+S.forEach((s, i) => {
+  const el = document.createElement('section');
+  el.className = 'slide ' + (s.cls || '');
+  el.innerHTML = s.html; s.el = el; wrap.appendChild(el);
+  bars.insertAdjacentHTML('beforeend', '<i><b></b></i>');
+});
+const fills = $$('#bars b');
+let cur = -1, t0 = 0, paused = false, pauseAt = 0, raf = 0, started = false;
+
+
+/* ---------- фон: переливающиеся топографические кольца, форма из цифр пользователя */
+let curTheme = 'lime';
+const bgc = $('#bgc'), bgx = bgc.getContext('2d');
+const K1 = 3 + (Y.present % 4), K2 = 5 + (Y.total % 3), SPD = .25 + yp / 250, NR = 14;
+function bgSize() { const r = stage.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); bgc.width = Math.round(r.width * d); bgc.height = Math.round(r.height * d); }
+function bgLoop(now) {
+  requestAnimationFrame(bgLoop);
+  if (paused && started) return;
+  const [bg, , ac, ac2] = TH[curTheme] || TH.ink, W_ = bgc.width, H_ = bgc.height; if (!W_) return;
+  const t2 = now / 1000 * SPD, cx = W_ * (.55 + .12 * Math.sin(t2 * .37)), cy = H_ * (.38 + .08 * Math.cos(t2 * .29)), base = Math.max(W_, H_) / (NR + 2);
+  bgx.fillStyle = bg; bgx.fillRect(0, 0, W_, H_);
+  bgx.lineWidth = Math.max(1.5, W_ / 260);
+  for (let i = 0; i < NR; i++) {
+    const r0 = base * (i + 1.2), amp = base * (.18 + i * .045);
+    bgx.beginPath();
+    for (let s = 0; s <= 120; s++) {
+      const a = s / 120 * Math.PI * 2;
+      const r = r0 + amp * Math.sin(K1 * a + t2 * 1.3 + i * .55) + amp * .6 * Math.sin(K2 * a - t2 * .9 + i * .3);
+      const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a) * 1.15;
+      s ? bgx.lineTo(px, py) : bgx.moveTo(px, py);
+    }
+    bgx.strokeStyle = i % 2 ? ac2 : ac; bgx.globalAlpha = .55 - i * .028; bgx.stroke();
+  }
+  bgx.globalAlpha = 1;
+  // затемнение под текстом, чтобы читалось
+  const g = bgx.createLinearGradient(0, 0, 0, H_); g.addColorStop(0, bg + 'aa'); g.addColorStop(.45, bg + '55'); g.addColorStop(1, bg + 'dd');
+  bgx.fillStyle = g; bgx.fillRect(0, 0, W_, H_);
+}
+bgSize(); addEventListener('resize', () => setTimeout(bgSize, 50)); requestAnimationFrame(bgLoop);
+
+function theme(name) {
+  curTheme = name;
+  const [bg, fg, ac, ac2] = TH[name] || TH.ink;
+  for (const el of [stage, document.documentElement]) {
+    el.style.setProperty('--bg', bg); el.style.setProperty('--fg', fg);
+    el.style.setProperty('--ac', ac); el.style.setProperty('--ac2', ac2);
+    el.style.setProperty('--mut', `color-mix(in srgb, ${fg} 62%, transparent)`);
+  }
+  $('meta[name=theme-color]').content = bg;
+  $('#outer').style.background = bg;
+}
+
+function countUp(root) {
+  $$('[data-count]', root).forEach(el => {
+    const to = +el.dataset.count, dec = +el.dataset.dec || 0;
+    const host = el.closest('.a'); const delay = host ? parseFloat(getComputedStyle(host).animationDelay) * 1000 || 0 : 0;
+    const dur = 1600, st = performance.now() + delay;
+    el.textContent = (0).toFixed(dec);
+    const step = now => {
+      if (cur < 0 || !S[cur] || !S[cur].el.contains(el)) return;
+      const k = Math.min(1, Math.max(0, (now - st) / dur)), e = 1 - Math.pow(1 - k, 4);
+      el.textContent = (to * e).toLocaleString('ru-RU', {minimumFractionDigits: dec, maximumFractionDigits: dec});
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+function show(i) {
+  if (i < 0) i = 0;
+  if (i >= S.length) i = S.length - 1;
+  if (i === cur) return;
+  const prev = S[cur];
+  if (prev) { prev.el.classList.remove('on'); prev.el.classList.add('out'); setTimeout(() => prev.el.classList.remove('out'), 520); }
+  cur = i;
+  const s = S[i];
+  theme(s.theme);
+  void s.el.offsetWidth;
+  s.el.classList.add('on');
+  fills.forEach((f, k) => f.style.width = k < i ? '100%' : '0');
+  countUp(s.el);
+  if (s.cls === 'studio' && typeof renderPreview === 'function') renderPreview();
+  if (started) music(clipFor(i));
+  t0 = performance.now(); pauseAt = 0;
+  if (paused) pauseAt = t0;
+}
+function clipFor(i) { for (let k = i; k >= 0; k--) if (S[k].clip) return S[k].clip; return null; }
+function next() { if (cur < S.length - 1) show(cur + 1); }
+function prev() { if (performance.now() - t0 < 600 && cur > 1) show(cur - 2); else show(cur - 1); }
+
+function tick(now) {
+  raf = requestAnimationFrame(tick);
+  const s = S[cur]; if (!s || !s.dur || !started) return;
+  const el = (paused ? pauseAt : now) - t0;
+  const k = Math.min(1, el / s.dur);
+  fills[cur].style.width = (k * 100) + '%';
+  if (k >= 1 && !paused) next();
+}
+function setPause(p) {
+  if (p === paused) return;
+  const now = performance.now();
+  if (p) pauseAt = now; else t0 += now - pauseAt;
+  paused = p;
+  stage.classList.toggle('paused', p);
+  $('#now').classList.toggle('paused', p);
+  if (AC) p ? AC.suspend() : AC.resume();
+  $('#bpause').innerHTML = p ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+}
+
+/* ---------- звук: Web Audio + AudioBuffer: после первого тапа играет без новых жестов, переходы плавные */
+let AC = null, master = null, curA = null, muted = false;
+const buf = {};
+function initAudio() {
+  if (AC) return;
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.connect(AC.destination); } catch (e) { AC = null; }
+}
+function loadClip(src) {
+  if (!buf[src]) buf[src] = fetch(src).then(r => r.arrayBuffer())
+    .then(a => new Promise((res, rej) => AC.decodeAudioData(a, res, rej))).catch(() => null);
+  return buf[src];
+}
+async function music(c) {
+  const np = $('#now');
+  if (!AC) return;
+  if (!c) { if (curA) fadeOut(curA); curA = null; np.classList.remove('on'); return; }
+  if (curA && curA.c.src === c.src) return;
+  if (curA) fadeOut(curA);
+  const o = {c}; curA = o;
+  const b = await loadClip(c.src);
+  if (curA !== o || !b) return;
+  const src = AC.createBufferSource(), g = AC.createGain();
+  src.buffer = b; src.loop = true; g.gain.value = 0;
+  src.connect(g); g.connect(master); src.start();
+  g.gain.setTargetAtTime(1, AC.currentTime + .05, .5);
+  o.s = src; o.g = g;
+  $('img', np).src = c.cover || ''; $('img', np).style.display = c.cover ? '' : 'none';
+  $('.t', np).textContent = c.title; $('.ar', np).textContent = c.artist;
+  np.classList.add('on');
+}
+function fadeOut(o) {
+  if (!o.g) return;
+  o.g.gain.setTargetAtTime(0, AC.currentTime, .35);
+  setTimeout(() => { try { o.s.stop(); } catch (e) {} }, 2000);
+}
+$('#bmute').onclick = e => {
+  e.stopPropagation(); muted = !muted;
+  if (master) master.gain.setTargetAtTime(muted ? 0 : 1, AC.currentTime, .1);
+  $('#bmute .w').style.display = muted ? 'none' : '';
+};
+$('#bpause').onclick = e => { e.stopPropagation(); setPause(!paused); };
+
+/* ---------- управление: тап, удержание, свайп, клавиши */
+function start() {
+  if (started) return;
+  initAudio(); started = true;
+  if (AC) { if (AC.state === 'suspended') AC.resume(); Object.values(CL).forEach(c => c && loadClip(c.src)); }
+  next();
+}
+let downT = 0, downX = 0, holdTimer = 0, held = false;
+const tap = $('#tap');
+tap.addEventListener('pointerdown', e => {
+  downT = performance.now(); downX = e.clientX; held = false;
+  holdTimer = setTimeout(() => { held = true; setPause(true); }, 220);
+});
+tap.addEventListener('pointerup', e => {
+  clearTimeout(holdTimer);
+  if (held) { setPause(false); return; }
+  if (!started) { start(); return; }
+  const dx = e.clientX - downX;
+  if (Math.abs(dx) > 50) { dx < 0 ? next() : prev(); return; }
+  const r = stage.getBoundingClientRect();
+  (e.clientX - r.left < r.width * .31) ? prev() : next();
+});
+tap.addEventListener('pointercancel', () => { clearTimeout(holdTimer); if (held) setPause(false); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'Enter') { started ? next() : start(); }
+  else if (e.key === 'ArrowLeft') prev();
+  else if (e.key === ' ') { e.preventDefault(); started ? setPause(!paused) : start(); }
+  else if (e.key === 'm') $('#bmute').click();
+});
+document.addEventListener('click', e => {
+  if (e.target.id === 'again') { show(0); setTimeout(() => show(1), 50); }
+  if (e.target.id === 'save') saveCard();
+});
+new MutationObserver(() => { const s = S[cur]; tap.style.display = s && (s === S[0] || s === S[S.length - 1]) ? 'none' : ''; })
+  .observe(wrap, {subtree: true, attributes: true, attributeFilter: ['class']});
+$$('.slide')[0].addEventListener('pointerup', () => { if (!started) start(); });
+$$('.slide')[S.length - 1].addEventListener('pointerup', e => {
+  if (e.target.closest('button')) return;
+  const r = stage.getBoundingClientRect(); if (e.clientX - r.left < r.width * .31) prev();
+});
+$$('.slide')[S.length - 1].style.pointerEvents = 'auto';
+
+/* ---------- студия картинок: 5 шаблонов × 2 формата, всё рисуется на canvas вручную */
+const TPL = [
+  {id: 'main', name: 'Итоги'}, {id: 'receipt', name: 'Чек'}, {id: 'cert', name: 'Справка'},
+];
+let tplCur = 'main', fmtCur = 'a5', lastBlob = null, renderSeq = 0;
+
+async function fontsReady() {
+  await Promise.all(['900 92px Unbounded', '700 40px Unbounded', '800 40px Manrope', '600 40px Manrope', '400 40px Manrope', '500 30px "JetBrains Mono"']
+    .map(f => document.fonts.load(f, 'Аа Яя Zz 0123456789 ·/%№').catch(() => {})));
+  await document.fonts.ready;
+}
+
+// все картинки — «настоящие» документы: ровный фон, бумага с мягкой тенью, никаких градиентов
+const CARD_HEAD = () => ((W.group ? W.group + ' · ' : '') + W.year).toUpperCase();
+function drawCard(tpl, form) {
+  const A5 = form === 'a5', w = 1080, h = form === 'story' ? 1920 : A5 ? 1528 : 1350, S = form === 'story';
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  let x = c.getContext('2d');
+  const FAM = {u: 'Unbounded, sans-serif', m: '"JetBrains Mono", monospace', b: 'Manrope, sans-serif', s: 'Georgia, "Times New Roman", "Liberation Serif", "DejaVu Serif", serif'};
+  const F = (wt, sz, fam) => `${wt} ${sz}px ${FAM[fam]}`;
+  const T = (txt, X, Y_, maxW, wt, sz, fam, col, align = 'left', min = .55) => {
+    txt = String(txt); let s = sz; x.font = F(wt, s, fam);
+    while (x.measureText(txt).width > maxW && s > sz * min) { s -= 1; x.font = F(wt, s, fam); }
+    let t = txt; while (x.measureText(t).width > maxW && t.length > 3) t = t.slice(0, -2) + '…';
+    x.fillStyle = col; x.textAlign = align; x.fillText(t, X, Y_); x.textAlign = 'left';
+  };
+  const P = (txt, X, Y_, maxW, wt, sz, fam, col, lh = 1.35, maxLines = 12, indent = 0) => {
+    x.font = F(wt, sz, fam); x.fillStyle = col;
+    const words = String(txt).split(' '); let line = '', n = 0, first = true;
+    for (const wd of words) {
+      const t = line ? line + ' ' + wd : wd, off = first ? indent : 0;
+      if (x.measureText(t).width > maxW - off && line) { x.fillText(line, X + off, Y_); Y_ += sz * lh; line = wd; first = false; if (++n >= maxLines) { line = ''; break; } }
+      else line = t;
+    }
+    if (line) { x.fillText(line, X + (first ? indent : 0), Y_); Y_ += sz * lh; }
+    return Y_;
+  };
+  const sheet = (X, Y_, W_, H_, col) => { x.save(); x.shadowColor = 'rgba(40,30,20,.28)'; x.shadowBlur = 40; x.shadowOffsetY = 14; x.fillStyle = col; x.fillRect(X, Y_, W_, H_); x.restore(); };
+  const desk = col => { x.fillStyle = col; x.fillRect(0, 0, w, h); };
+  const fineprint = (col, y) => { x.globalAlpha = .55; T(`универ wrapped · по данным пульса · ${W.generated.split(' ')[0]}`, w / 2, y, 900, 500, 22, 'm', col, 'center'); x.globalAlpha = 1; };
+  const rnd = (() => { let s = Y.present * 7919 + Y.total * 104729 + W.year; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const persona = `${PERSONA[0]} ${PERSONA[1].toLowerCase()}`;
+  const sbTop = (W.subjects_all || []).filter(s => s[3] >= 10).sort((a, b) => b[2] / b[3] - a[2] / a[3])[0];
+  const absent = Y.total - Y.present;
+  const pen = {blue: '#1d3fa8', red: '#c1272d'};
+
+  /* ---------------- итоги ---------------- */
+  if (tpl === 'main') {
+    const [bg, fg, ac, ac2] = ['#06080a', '#f2f5ea', '#c6ff3d', '#ff4fd8'];
+    desk(bg);
+    const art = S ? 760 : A5 ? 600 : 520, cx = w * .5, cy = art * .55, base = art / 13;
+    x.save(); x.beginPath(); x.rect(0, 0, w, art); x.clip();
+    x.lineWidth = 4;
+    for (let i = 0; i < 12; i++) {
+      const r0 = base * (i + 1), amp = base * (.2 + i * .05); x.beginPath();
+      for (let s = 0; s <= 160; s++) { const a = s / 160 * Math.PI * 2, r = r0 + amp * Math.sin(K1 * a + i * .55) + amp * .6 * Math.sin(K2 * a + i * .3); const px = cx + r * Math.cos(a) * 1.2, py = cy + r * Math.sin(a); s ? x.lineTo(px, py) : x.moveTo(px, py); }
+      x.strokeStyle = i % 2 ? ac2 : ac; x.globalAlpha = .9 - i * .05; x.stroke();
+    }
+    x.globalAlpha = 1;
+    const fade = x.createLinearGradient(0, art * .45, 0, art); fade.addColorStop(0, bg + '00'); fade.addColorStop(1, bg); x.fillStyle = fade; x.fillRect(0, art * .45, w, art * .55 + 2); x.restore();
+    const slant = (txt, X, Y_, maxW, sz, col) => { x.save(); x.translate(X, Y_); x.transform(1, 0, -.18, 1, 0, 0); T(txt, 0, 0, maxW, 900, sz, 'u', col); x.restore(); };
+    let y = art + ((S || A5) ? 10 : -10);
+    x.globalAlpha = .7; T(`${CARD_HEAD()} · ТВОЙ ТИП`, 80, y, 920, 500, 26, 'm', fg); x.globalAlpha = 1; y += (S || A5) ? 100 : 86;
+    slant(PERSONA[0].toUpperCase(), 80, y, 940, (S || A5) ? 92 : 80, ac); y += (S || A5) ? 96 : 82;
+    slant(PERSONA[1].toUpperCase(), 80, y, 940, (S || A5) ? 92 : 80, ac); y += (S || A5) ? 90 : 64;
+    const all = (W.subjects_all || []), byPct = (a, b) => b[2] / b[3] - a[2] / a[3] || b[3] - a[3];
+    let topS = all.filter(s => s[3] >= 10).sort(byPct); if (!topS.length) topS = [...all].sort(byPct); topS = topS.slice(0, (S || A5) ? 5 : 3);
+    const antiS = [...all].sort((a, b) => (b[3] - b[2]) - (a[3] - a[2])).slice(0, (S || A5) ? 5 : 3);
+    const col = (X, title, items, color) => { x.globalAlpha = .7; T(title.toUpperCase(), X, y, 440, 500, 24, 'm', fg); x.globalAlpha = 1; items.forEach((s, i) => { T(`${i + 1}`, X, y + 58 + i * 54, 40, 900, 30, 'u', color); T(short(s[0]), X + 46, y + 58 + i * 54, 400, 700, 30, 'b', fg, 'left', .78); }); };
+    col(80, 'любимые предметы', topS, ac); col(560, 'зал позора', antiS, ac2);
+    y += 58 + ((S || A5) ? 5 : 3) * 54 + ((S || A5) ? 60 : 30);
+    const big = (X, title, v, color) => { x.globalAlpha = .7; T(title.toUpperCase(), X, y, 440, 500, 24, 'm', fg); x.globalAlpha = 1; slant(v, X, y + ((S || A5) ? 100 : 86), 440, (S || A5) ? 88 : 72, color); };
+    big(80, 'пар посещено', `${Y.present}/${Y.total}`, fg);
+    big(560, closed.length && late.length > closed.length / 2 ? 'оценок вне сессии' : yp < 50 ? 'часов прогула' : 'часов на парах',
+        closed.length && late.length > closed.length / 2 ? `${late.length}/${closed.length}` : fmt(yp < 50 ? skipH : W.hours_present), fg);
+    x.globalAlpha = .5; T(`универ wrapped · по данным пульса`, 80, h - ((S || A5) ? 70 : 44), 700, 500, 24, 'm', fg); T(W.generated.split(' ')[0], w - 80, h - ((S || A5) ? 70 : 44), 300, 500, 24, 'm', fg, 'right'); x.globalAlpha = 1;
+  }
+
+  /* ---------------- чек ---------------- */
+  if (tpl === 'receipt') {
+    desk('#d6d1c6');
+    const pw = 720, px = (w - pw) / 2, L = px + 48, R = px + pw - 48, mid = w / 2, ink = '#262626', sp = S ? 44 : 38, fs = 27;
+    const body = y => {
+      const row = (a, b, bold) => { x.font = F(bold ? 800 : 500, fs, 'm'); x.fillStyle = ink; x.fillText(a, L, y); x.textAlign = 'right'; x.fillText(b, R, y); x.textAlign = 'left'; y += sp; };
+      const item = (name, qty, sum) => { T(name.toUpperCase(), L, y, R - L, 500, fs, 'm', ink); y += sp * .82; row(`   ${qty} × 1,00`, `=${sum},00`); };
+      const rule = ch => { x.font = F(500, fs, 'm'); x.fillStyle = ink; let s = ''; while (x.measureText(s + ch).width < R - L) s += ch; x.fillText(s, L, y); y += sp; };
+      T('РТУ МИРЭА', mid, y, R - L, 800, 34, 'm', ink, 'center'); y += sp;
+      T('Москва, пр-т Вернадского, 78', mid, y, R - L, 500, fs, 'm', ink, 'center'); y += sp;
+      T(`ИНН ${W.year}000000  ${W.group || ''}`.trim(), mid, y, R - L, 500, fs, 'm', ink, 'center'); y += sp * 1.3;
+      T('КАССОВЫЙ ЧЕК', mid, y, R - L, 800, 30, 'm', ink, 'center'); y += sp;
+      row('ПРИХОД', `№ ${Y.present}`); row('СМЕНА', `№ ${W.year}`);
+      rule('-');
+      item('Пара (посещена)', Y.present, Y.present);
+      item('Пара (пропуск)', absent, absent);
+      if (S) item(yp < 50 ? 'Час прогула' : 'Час на парах', fmt(yp < 50 ? skipH : W.hours_present).replace(/\s/g, ''), fmt(yp < 50 ? skipH : W.hours_present).replace(/\s/g, ''));
+      item('День в вузе', W.present_days, W.present_days);
+      if (closed.length) { item('Оценка в сессию', closed.length - late.length, closed.length - late.length); item('Оценка вне сессии', late.length, late.length); }
+      if (S && W.debts && W.debts.length) item('Долг (в наличии)', W.debts.length, W.debts.length);
+      rule('=');
+      x.font = F(800, 46, 'm'); x.fillStyle = ink; x.fillText('ИТОГ', L, y + 8); x.textAlign = 'right'; x.fillText(`≡${yp}%`, R, y + 8); x.textAlign = 'left'; y += sp * 1.6;
+      row('ПОСЕЩАЕМОСТЬ', `${Y.present}/${Y.total}`);
+      T('СТАТУС:', L, y, R - L, 500, fs, 'm', ink); y += sp * .9;
+      y = P(persona.toUpperCase(), L, y, R - L, 800, fs, 'm', ink, 1.3, 2);
+      if (S && sbTop) { T('ХИТ ГОДА:', L, y, R - L, 500, fs, 'm', ink); y += sp * .9; y = P(short(sbTop[0]).toUpperCase(), L, y, R - L, 500, fs, 'm', ink, 1.3, 2); }
+      rule('-');
+      row('ФН', `99990789${String(W.year).slice(2)}`); row('ФД', `${Y.total}`); row('ФП', `${(Y.present * 9301 + Y.total * 49297) % 9999999999}`.padStart(10, '0'));
+      // QR-код: три метки и псевдослучайные модули
+      const q = S ? 260 : 200, n = 25, cell = q / n, qx = mid - q / 2, qy = y + 10;
+      x.fillStyle = ink;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const fin = (i < 7 && j < 7) || (i < 7 && j >= n - 7) || (i >= n - 7 && j < 7);
+        if (!fin && rnd() < .48) x.fillRect(qx + j * cell, qy + i * cell, cell + .5, cell + .5);
+      }
+      for (const [i, j] of [[0, 0], [0, n - 7], [n - 7, 0]]) {
+        x.fillRect(qx + j * cell, qy + i * cell, 7 * cell, 7 * cell); x.fillStyle = '#fbfaf7'; x.fillRect(qx + (j + 1) * cell, qy + (i + 1) * cell, 5 * cell, 5 * cell);
+        x.fillStyle = ink; x.fillRect(qx + (j + 2) * cell, qy + (i + 2) * cell, 3 * cell, 3 * cell);
+      }
+      y = qy + q + sp * 1.2;
+      T(yp < 50 ? 'СПАСИБО! ПРИХОДИТЕ ЕЩЁ (НА ПАРЫ)' : 'СПАСИБО ЗА ПОСЕЩЕНИЕ!', mid, y, R - L, 800, fs, 'm', ink, 'center');
+      return y + 40;
+    };
+    const real = x; x = document.createElement('canvas').getContext('2d'); const hh = body(0) + 70; x = real;
+    const top = Math.max(30, (h - hh) / 2 - 10), bot = top + hh;
+    x.save(); x.shadowColor = 'rgba(40,30,20,.3)'; x.shadowBlur = 36; x.shadowOffsetY = 12;
+    x.beginPath(); x.moveTo(px, top); const z = 22;
+    for (let X = px; X < px + pw; X += z) { x.lineTo(X + z / 2, top + 10); x.lineTo(X + z, top); }
+    x.lineTo(px + pw, bot); for (let X = px + pw; X > px; X -= z) { x.lineTo(X - z / 2, bot - 10); x.lineTo(X - z, bot); }
+    x.closePath(); x.fillStyle = '#fbfaf7'; x.fill(); x.restore();
+    body(top + 70);
+    fineprint('#3b372f', h - 24);
+  }
+
+  /* ---------------- справка ---------------- */
+  if (tpl === 'cert') {
+    desk('#cfd3d6');
+    const sw = A5 ? w : 900, sx = (w - sw) / 2, ink = '#111';
+    const draw = (sy, shh) => {
+      const L = sx + (A5 ? 100 : 80), R = sx + sw - (A5 ? 100 : 80), ink = '#111', sc = A5 ? 1.05 : S ? 1 : .86;
+      // угловой штамп
+      let y = sy + 90 * sc; const stw = 380, scx = L + stw / 2;
+      ['Минобрнауки России', 'федеральное государственное', 'бюджетное образовательное', 'учреждение высшего образования', '«МИРЭА — Российский', 'технологический университет»', 'РТУ МИРЭА'].forEach((l, i) => {
+        T(l, scx, y, stw, i === 6 ? 700 : 400, i === 6 ? 24 : 19, 's', ink, 'center'); y += i === 5 ? 34 : 25;
+      });
+      y += 8; T(`«${W.generated.slice(0, 2)}» ${MONG[+W.generated.slice(3, 5) - 1]} ${W.year} г.   № ${Y.present}/${Y.total}`, scx, y, stw, 400, 19, 's', ink, 'center');
+      y += 110 * sc;
+      T('СПРАВКА', w / 2, y, sw, 700, A5 ? 64 : 52, 's', ink, 'center'); y += 80 * sc;
+      const fsz = A5 ? 31 : S ? 30 : 26, lh = A5 ? 1.55 : S ? 1.6 : 1.5;
+      const who = W.group ? `${G('студенту', 'студентке')} группы ${W.group}` : G('студенту', 'студентке');
+      const par = [
+        `Дана ${who} в том, что в ${W.year} году ${G('он', 'она')} ${G('посетил', 'посетила')} ${Y.present} ${plural(Y.present, 'учебное занятие', 'учебных занятия', 'учебных занятий')} из ${Y.total} предусмотренных расписанием, что составляет ${yp}%.`,
+        closed.length ? `За отчётный период ${G('им', 'ею')} получено ${closed.length} ${plural(closed.length, 'оценка', 'оценки', 'оценок')}, из них ${late.length ? `${late.length} — вне сроков сессии` : 'все — в сроки сессии'}${W.debts && W.debts.length ? `; академических задолженностей: ${W.debts.length}` : ''}.` : '',
+        W.gap_study >= 10 ? `Наибольший непрерывный период отсутствия: ${W.gap_study} ${plural(W.gap_study, 'учебный день', 'учебных дня', 'учебных дней')}.` : '',
+        `По совокупности сведений ${G('признан', 'признана')}: ${persona.toLowerCase()}.`,
+        'Справка выдана для предъявления по месту требования.',
+      ].filter(Boolean);
+      for (const p of par) y = P(p, L, y, R - L, 400, fsz, 's', ink, lh, 8, 60) + fsz * .45;
+      // подпись и печать
+      const by = y + (A5 ? 110 : 90);
+      T('Начальник отдела учёта прогулов', L, by, 420, 400, 24, 's', ink);
+      x.strokeStyle = '#222'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(L + 440, by + 4); x.lineTo(L + 600, by + 4); x.stroke();
+      x.strokeStyle = pen.blue; x.lineWidth = 3.2; x.beginPath(); x.moveTo(L + 450, by - 2);
+      x.bezierCurveTo(L + 470, by - 50, L + 495, by + 20, L + 515, by - 18); x.bezierCurveTo(L + 530, by - 40, L + 545, by + 8, L + 570, by - 22); x.lineTo(L + 600, by - 6); x.stroke();
+      T('П. Ульс', R, by, 200, 400, 24, 's', ink, 'right');
+      T('М.П.', L + 40, by + 80, 100, 400, 22, 's', ink);
+      const cx = L + 330, cy = by + 40, r = 112;
+      x.save(); x.translate(cx, cy); x.rotate(-.18); x.globalAlpha = .78; x.strokeStyle = '#2b45a6'; x.fillStyle = '#2b45a6';
+      x.lineWidth = 4; x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.stroke(); x.lineWidth = 2; x.beginPath(); x.arc(0, 0, r - 30, 0, Math.PI * 2); x.stroke();
+      const ring = '• РТУ МИРЭА • ДЛЯ СПРАВОК • ПУЛЬС ', n = ring.length; x.font = F(700, 19, 'b'); x.textAlign = 'center';
+      for (let i = 0; i < n; i++) { x.save(); x.rotate(i / n * Math.PI * 2); x.fillText(ring[i], 0, -r + 21); x.restore(); }
+      x.font = F(700, 34, 's'); x.fillText(`${yp}%`, 0, 8); x.font = F(400, 16, 's'); x.fillText(String(W.year), 0, 34); x.restore();
+      return by + 200;
+    };
+    const real = x; x = document.createElement('canvas').getContext('2d'); const need = draw(0, 0) + 40; x = real;
+    let sy = 0, shh = h;
+    if (A5) { x.fillStyle = '#fdfdfb'; x.fillRect(0, 0, w, h); draw(Math.max(0, (h - need) / 2.6), h); }
+    else { shh = Math.min(h - 60, Math.max(need, S ? sw * 1.414 : need)); sy = (h - shh) / 2; sheet(sx, sy, sw, shh, '#fdfdfb'); draw(sy, shh); }
+    x.globalAlpha = .45; T('не является официальным документом · универ wrapped', w / 2, sy + shh - 34, sw - 100, 400, 18, 's', ink, 'center'); x.globalAlpha = 1;
+  }
+
+  return c;
+}
+
+// карусель стилей как в Spotify: листаешь вбок, сохраняется тот, что на экране
+const blobs = {};
+async function renderOne(id, seq) {
+  const c = drawCard(id, fmtCur);
+  return new Promise(res => c.toBlob(b => {
+    if (seq === renderSeq) {
+      blobs[id] = b; const im = $(`#scar img[data-t="${id}"]`);
+      if (im) { if (im.src.startsWith('blob:')) URL.revokeObjectURL(im.src); im.src = URL.createObjectURL(b); im.parentElement.classList.remove('busy'); }
+    }
+    res();
+  }, 'image/png'));
+}
+async function renderPreview() {
+  const seq = ++renderSeq, car = $('#scar'); if (!car) return;
+  $$('#scar .sv').forEach(el => { el.classList.add('busy'); el.style.aspectRatio = '1080/1528'; });
+  await fontsReady(); if (seq !== renderSeq) return;
+  await renderOne(tplCur, seq); // сначала текущий, потом остальные
+  for (const t of TPL) { if (seq !== renderSeq) return; if (t.id !== tplCur) { await new Promise(r => setTimeout(r, 30)); await renderOne(t.id, seq); } }
+}
+function cardFile() { return new File([blobs[tplCur]], `univer-${W.year}-${tplCur}.png`, {type: 'image/png'}); }
+async function saveCard() {
+  if (!blobs[tplCur]) await renderPreview();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blobs[tplCur]); a.download = cardFile().name; a.click();
+}
+async function shareCard() {
+  if (!blobs[tplCur]) await renderPreview();
+  const f = cardFile();
+  if (navigator.canShare && navigator.canShare({files: [f]})) { try { await navigator.share({files: [f], title: `Мой ${W.year} в универе`}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  saveCard();
+}
+(() => {
+  const car = $('#scar'); if (!car) return;
+  car.innerHTML = TPL.map(t => `<div class="sv busy" data-t="${t.id}"><img data-t="${t.id}" alt="${t.name}"><div class="sload">рисую…</div></div>`).join('');
+  $('#sdots').innerHTML = TPL.map(t => `<i data-t="${t.id}"></i>`).join('');
+  const setCur = id => {
+    tplCur = id;
+    $$('#sdots i').forEach(d => d.classList.toggle('on', d.dataset.t === id));
+    $('#sname').textContent = TPL.find(t => t.id === id).name;
+    $$('#scar .sv').forEach(s => s.classList.toggle('cur', s.dataset.t === id));
+  };
+  setCur(tplCur);
+  // текущий стиль = тот, чей центр ближе к центру ленты
+  let raf2 = 0;
+  car.addEventListener('scroll', () => { cancelAnimationFrame(raf2); raf2 = requestAnimationFrame(() => {
+    const mid = car.scrollLeft + car.clientWidth / 2; let best = null, bd = 1e9;
+    $$('.sv', car).forEach(s => { const d = Math.abs(s.offsetLeft + s.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = s; } });
+    if (best && best.dataset.t !== tplCur) setCur(best.dataset.t);
+  }); });
+  const go = id => { const s = $(`#scar .sv[data-t="${id}"]`); car.scrollTo({left: s.offsetLeft - (car.clientWidth - s.offsetWidth) / 2, behavior: 'smooth'}); };
+  $$('#sdots i').forEach(d => d.addEventListener('click', () => go(d.dataset.t)));
+  $$('#scar .sv').forEach(s => s.addEventListener('click', () => { if (s.dataset.t !== tplCur) go(s.dataset.t); }));
+  car.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { car.scrollBy({left: e.deltaY, behavior: 'smooth'}); e.preventDefault(); } }, {passive: false});
+  $('#share').addEventListener('click', shareCard);
+})();
+
+show(0);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
